@@ -106,3 +106,23 @@
     outline: 2px solid var(--primary);
     outline-offset: 2px;
 }
+
+/* ---------- Back link above the title of a blog post and of a project page ---------- */
+.back-link {
+    display: inline-block;
+    margin-bottom: 10px;
+    font-size: 14px;
+    color: var(--secondary);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.back-link:hover {
+    color: var(--primary);
+}
+
+.back-link:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+    border-radius: 4px;
+}

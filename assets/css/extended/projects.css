@@ -121,8 +121,7 @@
 
 .project-card-title a:focus-visible,
 .project-button:focus-visible,
-.project-embed-caption a:focus-visible,
-.project-back:focus-visible {
+.project-embed-caption a:focus-visible {
     outline: 2px solid var(--primary);
     outline-offset: 2px;
     border-radius: 4px;
@@ -160,20 +159,14 @@
     color: var(--secondary);
 }
 
-.project-embed-caption a,
-.project-back {
+.project-embed-caption a {
     color: var(--secondary);
     text-decoration: underline;
     text-underline-offset: 3px;
 }
 
-.project-embed-caption a:hover,
-.project-back:hover {
+.project-embed-caption a:hover {
     color: var(--primary);
-}
-
-.project-back {
-    font-size: 14px;
 }
 
 @media (max-width: 600px) {

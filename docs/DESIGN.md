@@ -59,10 +59,11 @@ The patch uses the old name `layouts/partials`. Hugo treats the two names as the
 | `layouts/_markup/render-link.html` | Overrides `render-link.html` of the patch. | The patch file adds white space in each link. An external link opens in a new tab. |
 | `layouts/_markup/render-image.html` | Overrides `render-image.html` of PaperMod. | An image that is alone in a paragraph and has a title becomes a figure with a caption. |
 | `layouts/projects/list.html` | New. Hugo uses it for the `projects` section and not PaperMod `list.html`. | Card grid, sorted by `weight`, then by `date` (newest first). |
-| `layouts/projects/single.html` | New. Hugo uses it for the `projects` section and not PaperMod `single.html`. | Title, summary, link buttons, optional iframe, body. It has no comment area. |
+| `layouts/projects/single.html` | New. Hugo uses it for the `projects` section and not PaperMod `single.html`. | Back link, title, summary, link buttons, optional iframe, body. It has no comment area. |
 | `layouts/404.html` | Overrides `404.html` of PaperMod. | The PaperMod page shows only "404". The site page has a message and links to the home page, the blog, and the search page. |
 | `layouts/baseof.html` | Overrides `baseof.html` of PaperMod. Copy of the PaperMod file with one change. | A page with `lang: zh` gets `<html lang="zh-CN">`. |
 | `layouts/_partials/post_meta.html` | Overrides `post_meta.html` of PaperMod. Copy of the PaperMod file with one addition. | A post with `lang: zh` gets the mark "中文" before the date. The mark links to `/tags/中文/`. |
+| `layouts/_partials/breadcrumbs.html` | Overrides `breadcrumbs.html` of PaperMod. Copy of the PaperMod file with one addition. | A blog post gets the link "All posts" above its title. A project page has the same type of link in `layouts/projects/single.html`. |
 | `assets/css/extended/custom.css` | Replaces `custom.css` of the patch (same file name). | The patch file styles the old header and makes blog pages 1072 px wide. The site file sets page widths and the menu for narrow screens. |
 | `assets/css/extended/site.css` | New. | `[data-theme="dark"]` rules, because the patch uses the old `.dark` class. Plain background for the home page, the publication list, and the news list. |
 | `assets/css/extended/blog.css` | New. | Scroll boxes for wide equations and wide tables. White background for SVG images in dark mode. |
@@ -367,7 +368,7 @@ To add a check:
 - The "Cite" script finds a card by its title. Two publications must not have the same title.
 - The "Cite" button of a publication needs JavaScript. `assets/js/cite.js` finds the cards by the patch class names
   `.publication-item`, `.publication-title`, and `.publication-links`. After an update of the patch, test the button.
-- `layouts/baseof.html` and `layouts/_partials/post_meta.html` are also copies of PaperMod files with small changes.
+- `layouts/baseof.html`, `layouts/_partials/post_meta.html`, and `layouts/_partials/breadcrumbs.html` are also copies of PaperMod files with small changes.
   After an update of the PaperMod submodule, compare them with the new PaperMod files.
 - Only blog posts can be in Chinese. The menu, the dates, and labels such as "Table of Contents" stay in English.
   On a page that is not Chinese, Chinese text uses the Chinese fonts at the end of the font list of the site.

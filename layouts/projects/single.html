@@ -2,6 +2,7 @@
 {{- /* Project detail page: title, summary, link buttons, optional embedded demo, body text. */}}
 <article class="post-single project-single">
   <header class="post-header">
+    <a class="back-link" href="{{ .Parent.RelPermalink }}">&larr; All projects</a>
     <h1 class="post-title">{{ .Title }}</h1>
     {{- with .RawSummary }}
     <div class="post-description">{{ . | markdownify }}</div>
@@ -39,8 +40,5 @@
   </div>
   {{- end }}
 
-  <footer class="post-footer">
-    <a class="project-back" href="{{ .Parent.RelPermalink }}">&larr; All projects</a>
-  </footer>
 </article>
 {{- end }}
