@@ -114,7 +114,7 @@ params:
 
   # Site verification. Put the code of the Google Search Console "HTML tag" method here. Empty: no tag.
   siteVerification:
-    google: ""
+    google: "Wmbx6oEbpTwKqNhec-jvrR1PspkGaUQyheWtTbZYGfM"
 
   # Citation section at the end of a blog post. A post can set `cite: false`.
   citation:
