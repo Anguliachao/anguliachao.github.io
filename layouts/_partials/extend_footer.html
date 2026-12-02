@@ -1,6 +1,8 @@
 {{- /*
     Site override. It replaces the extend_footer.html of PaperMod-academic-patch.
-    It opens and closes the menu on narrow screens. header.html has the button.
+    1. It opens and closes the menu on narrow screens. header.html has the button.
+    2. It sends Umami events for clicks on important links (publication links, project buttons, social icons).
+       assets/js/cite.js sends the event for the "Cite" button.
     The footer is cached. Do not put page-specific code here.
 */ -}}
 <noscript>
@@ -35,5 +37,47 @@
         document.addEventListener("click", function (event) {
             if (!menu.contains(event.target) && !trigger.contains(event.target)) setOpen(false);
         });
+    })();
+</script>
+<script>
+    // Click events for Umami. The Umami script exists only in a production build on the site domain.
+    // Without it, this code does nothing.
+    (function () {
+        function send(name, data) {
+            try {
+                if (window.umami && typeof window.umami.track === "function") window.umami.track(name, data);
+            } catch (e) { /* analytics must not break the page */ }
+        }
+        function text(node) {
+            return node ? node.textContent.replace(/\s+/g, " ").trim() : "";
+        }
+        // The visible label without an emoji at the start, for example "Paper" from "📄 Paper".
+        function label(node) {
+            return text(node).replace(/^[^\p{L}\p{N}]+/u, "");
+        }
+        document.addEventListener("click", function (event) {
+            if (!event.target.closest) return;
+            var link = event.target.closest("a");
+            if (!link) return;
+            var pub = link.closest(".publication-item");
+            if (pub && link.classList.contains("pub-link")) {
+                send("pub-link", { title: text(pub.querySelector(".publication-title")), type: label(link) });
+                return;
+            }
+            // The title of a card is also a link to the paper. The publication list has no other link.
+            if (pub && link.closest(".publication-title")) {
+                send("pub-link", { title: text(link), type: "Title" });
+                return;
+            }
+            if (link.classList.contains("project-button")) {
+                var card = link.closest(".project-card");
+                var title = card ? text(card.querySelector(".project-card-title")) : text(document.querySelector(".post-title"));
+                send("project-link", { title: title, label: label(link) });
+                return;
+            }
+            if (link.closest(".social-icons")) {
+                send("social-link", { name: link.getAttribute("title") || link.getAttribute("aria-label") || link.hostname });
+            }
+        }, true);
     })();
 </script>

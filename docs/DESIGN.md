@@ -45,7 +45,7 @@ The patch uses the old name `layouts/partials`. Hugo treats the two names as the
 |---|---|---|
 | `layouts/_partials/header.html` | Overrides `header.html` of the patch and of PaperMod. Copy of the PaperMod file plus a menu button. A menu item is also active on the pages below its URL. | The patch header is for an old PaperMod. It breaks the theme toggle and the menu style. |
 | `layouts/_partials/footer.html` | Overrides `footer.html` of the patch and of PaperMod. Copy of the PaperMod file plus the build date and a credit for the patch. | The patch footer is for an old PaperMod. It breaks the theme toggle and the scroll-to-top button. PaperMod caches the footer, thus the footer shows the build date and not a page date. |
-| `layouts/_partials/extend_footer.html` | Overrides `extend_footer.html` of the patch. | It has the script that opens and closes the menu on narrow screens. |
+| `layouts/_partials/extend_footer.html` | Overrides `extend_footer.html` of the patch. | It has the script that opens and closes the menu on narrow screens, and the script that sends Umami click events. |
 | `layouts/_partials/stats_board.html` | New. `footer.html` calls it on the home page only. | Markup of the statistics board. The home page template is in the patch, thus the board attaches to the footer partial. |
 | `assets/js/stats-board.js` | New. | It reads the Umami share API, draws the three panels as SVG, and keeps the board hidden if a request fails. |
 | `assets/js/cite.js` | New. `extend_head.html` loads it on the home page and the publication list. | It adds a "Cite" button to each publication card that has a BibTeX entry. The cards are in the patch, thus a script adds the button. |
@@ -201,6 +201,19 @@ All custom parameters are in `config.yml`.
 - `params.analytics.baidu.id` is empty. A value turns Baidu Tongji on.
 - If a key in `params.analytics` has no partial, the build prints a warning.
 
+### Umami click events
+
+- A script in `extend_footer.html` sends an event to Umami for a click on an important link. `assets/js/cite.js` sends the cite events.
+- The script does nothing if `window.umami` does not exist. Thus a local preview sends no events.
+
+| Event | Click on | Data |
+|---|---|---|
+| `pub-link` | Paper, Code, Poster, or Website button of a publication, or the title link of the card (`type` is `Title`) | `title`, `type` |
+| `pub-cite` | "Cite" button of a publication, and "Copy" in the dialog | `title`, `action` (`open` or `copy`) |
+| `project-link` | Button of a project card or a project page | `title`, `label` |
+| `social-link` | Social icon in the profile | `name` |
+
+- To add an event, add a rule to the click handler in `extend_footer.html`.
 ### Pages CMS
 
 - `.pages.yml` defines five entries: `blog`, `pubs`, `news`, `projects`, and `about`.
