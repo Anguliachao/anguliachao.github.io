@@ -7,8 +7,12 @@
 set -u
 cd "$(dirname "$0")/.." || exit 2
 
-TMP="$(mktemp -d)"
-trap 'rm -rf "$TMP"' EXIT
+# Work directory for the extra builds. It is a fixed path in the repository (see .gitignore).
+# The script deletes only this literal path and `public`.
+TMP=".verify-tmp"
+rm -rf .verify-tmp
+mkdir .verify-tmp
+trap 'rm -rf .verify-tmp' EXIT
 PASSED=0
 FAILED=0
 GISCUS_MARK='giscus.app/client.js'

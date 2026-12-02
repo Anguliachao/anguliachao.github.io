@@ -329,6 +329,8 @@ It uses bash and the Python standard library. It does not use the network.
 It prints one `PASS` or `FAIL` line for each check, then a `SUMMARY` line.
 The exit code is not 0 if a check fails.
 
+The script makes its extra builds in `.verify-tmp/` in the repository. Git ignores this directory.
+The script deletes only the two literal paths `public` and `.verify-tmp`. It does not delete a path from a variable.
 | # | Check | What it does |
 |---|---|---|
 | 1 | Production build | Deletes `public/`. Runs `hugo --gc --minify` in the production environment. Fails on an error. Prints the number of warnings. |

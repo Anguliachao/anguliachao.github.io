@@ -70,6 +70,9 @@ There is no backend and no database. All content is Markdown, YAML, and images i
 - Keep `scripts/verify.sh` small. Check only stable behavior that a script can decide. Do not check visual details. Use screenshots for visual details.
 - `scripts/verify.sh` uses shell or Python only. It checks the local build. It does not need a network connection.
 - If you change the architecture, a theme override, a custom configuration parameter, or the content model, update `docs/DESIGN.md` in the same change.
+- Never run `rm -rf` (or `rm -r`, `rm -fr`) on a path built from variables, or on any path outside the repository or a temporary directory.
+- Delete only explicit, literal paths (absolute or relative) inside the repository or a temporary directory. Scripts in this repository follow the same rule.
+- Before you run any `rm -rf`, `rm -r`, or `rm -fr` command, show me the exact command and wait for my approval.
 - This repository is public. Do not write secrets, tokens, or private information into it. The giscus and Umami IDs are public values. You can put them in `config.yml`.
 
 ## Git and GitHub

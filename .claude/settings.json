@@ -4,7 +4,13 @@
       "Bash(git commit *)",
       "Bash(git push *)",
       "Bash(git -C * commit *)",
-      "Bash(git -C * push *)"
+      "Bash(git -C * push *)",
+      "Bash(rm -rf *)",
+      "Bash(rm -fr *)",
+      "Bash(rm -r *)",
+      "Bash(rm -R *)",
+      "Bash(rm -Rf *)",
+      "Bash(rm -fR *)"
     ],
     "deny": [
       "Bash(git push --force *)",
