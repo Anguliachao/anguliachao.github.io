@@ -49,7 +49,7 @@ The patch uses the old name `layouts/partials`. Hugo treats the two names as the
 | `layouts/_partials/stats_board.html` | New. `footer.html` calls it on the home page only. | Markup of the statistics board. The home page template is in the patch, thus the board attaches to the footer partial. |
 | `assets/js/stats-board.js` | New. | It reads the Umami share API, draws the three panels as SVG, and keeps the board hidden if a request fails. |
 | `assets/js/cite.js` | New. `extend_head.html` loads it on the home page and the publication list. | It adds a "Cite" button to each publication card that has a BibTeX entry. The cards are in the patch, thus a script adds the button. |
-| `layouts/_partials/extend_head.html` | Overrides the empty PaperMod hook. | It loads the KaTeX stylesheet on pages with math. It calls `analytics.html`. It writes the BibTeX data and loads `cite.js` on the home page and the publication list. |
+| `layouts/_partials/extend_head.html` | Overrides the empty PaperMod hook. | It loads the KaTeX stylesheet on pages with math. It calls `analytics.html`. It writes the BibTeX data and loads `cite.js` on the home page and the publication list. It writes the site verification tag. |
 | `layouts/_partials/comments.html` | Overrides the empty PaperMod partial. | It loads giscus with an inline script. A `MutationObserver` keeps the comment theme the same as the site theme. |
 | `layouts/_partials/extend_post_content.html` | Overrides the empty PaperMod hook. | Citation section at the end of a blog post: a text citation and a BibTeX entry, made from the title, the date, and the URL. |
 | `layouts/_partials/analytics.html` | New. | It calls one partial for each key in `params.analytics`, only in a production build. |
@@ -160,6 +160,8 @@ All custom parameters are in `config.yml`.
 | `params.statsBoard.shareUrl` | Target of the "Full statistics" link in the board. |
 | `params.statsBoard.timezone` | `Asia/Singapore`. A day in the board starts at 00:00 in this time zone. |
 | `params.comments` | Main switch for comments. A post can set `comments: false`. |
+| `params.images` | Default image of the social share card, a path below `static/`. PaperMod writes it to `og:image` and `twitter:image`. A post can set `cover.image`. |
+| `params.siteVerification.google` | Code of the Google Search Console "HTML tag" method. `extend_head.html` writes the tag. Empty: no tag. |
 | `params.citation.author` | Author name in the citation section of a post, as "Last, First". If it is empty, the site makes the name from `params.profileMode.title`. The last word is the family name. |
 | `params.citation.journal` | Name after the title in the citation. If it is empty, the site uses the host name of `baseURL`. |
 | `params.giscus` | giscus values (see section 5). |
@@ -209,6 +211,12 @@ All custom parameters are in `config.yml`.
 - `extend_head.html` adds the stylesheet from jsDelivr only if the page has the `hasMath` flag.
 - The version and the integrity hash are in `extend_head.html` (see section 9).
 
+### Search engines and share cards
+
+- PaperMod writes the description, the canonical URL, Open Graph tags, and X card tags in a production build.
+- Hugo makes `sitemap.xml`. PaperMod makes `robots.txt`, which points to the sitemap.
+- The default share image is `static/images/og-card.png` (1200 x 630 px). `scripts/og-card.html` is its source.
+- `params.siteVerification.google` holds the Google Search Console code.
 ### Statistics board
 
 - The board is at the end of the home page. It has three panels: trend, top pages, and map.
@@ -302,7 +310,7 @@ The exit code is not 0 if a check fails.
 | 7 | Leftovers | No HTML file contains template placeholders or Hugo error text. |
 | 8 | Math | Hugo rendered math in one or more blog posts. Only pages with math load the KaTeX stylesheet. |
 | 9 | Stats board | The board markup is on the home page only. The home page loads the board script. A build with an empty `shareId` has no board. `static/data/world-map.json` has a correct structure. |
-| 10 | Extras | If a publication has `bibtex`, the home page and the publication list have the BibTeX data and the cite script. No two publications have the same title. Each blog post in the build has the citation section, unless it sets `cite: false`. |
+| 10 | Extras | If a publication has `bibtex`, the home page and the publication list have the BibTeX data and the cite script. No two publications have the same title. Each blog post in the build has the citation section, unless it sets `cite: false`. The share card image is in the build, and the home page and the blog posts have `og:image`. |
 
 `scripts/check_links.py` does not check external links.
 Check 4 and check 6 fail if you turn giscus or Umami off in `config.yml`. Update the check in the same change.

@@ -3,7 +3,8 @@
   1. KaTeX stylesheet, only on pages that contain math.
      layouts/_markup/render-passthrough.html sets the "hasMath" flag in the page store.
   2. Analytics scripts (see analytics.html).
-  3. BibTeX data and the "Cite" script, on the home page and the publication list.
+  3. Site verification tag (params.siteVerification.google).
+  4. BibTeX data and the "Cite" script, on the home page and the publication list.
 */ -}}
 {{- /* This version must match the KaTeX version that `hugo env` shows (github.com/KaTeX/KaTeX).
        If you change the version, change the integrity hash too. */ -}}
@@ -15,6 +16,9 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@{{ $katexVersion }}/dist/katex.min.css" integrity="{{ $katexIntegrity }}" crossorigin="anonymous">
 {{- end }}
 {{ partial "analytics.html" . }}
+{{- with site.Params.siteVerification }}{{ with .google }}
+<meta name="google-site-verification" content="{{ . }}">
+{{- end }}{{ end }}
 {{- /* "Cite" button of a publication. The cards are in the theme patch, thus a script adds the button.
        The data is a list of `title` and `bibtex` (front matter field `bibtex`). The script finds a card by its title. */ -}}
 {{- if or .IsHome (eq .Type "publications") }}

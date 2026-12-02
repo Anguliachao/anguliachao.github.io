@@ -231,6 +231,13 @@ for source in glob.glob("content/blog/posts/*.md"):
     if has == off:
         faults.append(("citation section in " if has else "no citation section in ") + page)
 
+# Share card: the image is in the build, and the home page and each blog post refer to it or to their own image.
+if not os.path.isfile("public/images/og-card.png"):
+    faults.append("public/images/og-card.png is missing")
+for page in ["public/index.html"] + glob.glob("public/blog/posts/*/index.html"):
+    if not re.search(r'property="?og:image"?', read(page)):
+        faults.append("no og:image in " + page)
+
 print("; ".join(faults))
 PY
 )" || problems="${problems:-the Python part of this check failed}"

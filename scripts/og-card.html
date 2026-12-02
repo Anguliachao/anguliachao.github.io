@@ -1,0 +1,38 @@
+<!doctype html>
+<!--
+  Source of the social share card (static/images/og-card.png, 1200 x 630 px).
+  To make the image again: change the text below, open this file in a browser with a 1200 x 630 px window,
+  and take a screenshot. README.md, section "Share card", has a command for it.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Share card</title>
+<style>
+  /* Some platforms crop the card to a centre square. Keep all text in the middle 630 px. */
+  html, body { margin: 0; }
+  body {
+    width: 1200px; height: 630px; box-sizing: border-box;
+    padding: 70px 0 56px;
+    display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: #1e1e1e; background: #ffffff;
+    border-top: 22px solid #1e1e1e;
+    text-align: center;
+  }
+  .text { width: 600px; display: flex; flex-direction: column; align-items: center; }
+  .name { font-size: 92px; font-weight: 700; letter-spacing: -1.5px; line-height: 1.1; white-space: nowrap; }
+  .rule { width: 110px; height: 6px; margin: 34px 0 30px; background: #257de0; }
+  .line { font-size: 38px; line-height: 1.4; color: #4a4a4a; }
+  .url { font-size: 36px; color: #5a5a5a; }
+</style>
+</head>
+<body>
+  <div class="text">
+    <div class="name">Angulia Yang</div>
+    <div class="rule"></div>
+    <div class="line">Computer vision · Deep learning<br>Multimodal AI</div>
+  </div>
+  <div class="url">anguliachao.github.io</div>
+</body>
+</html>

@@ -302,6 +302,26 @@ To change the share URL:
 To turn the board off, set `params.statsBoard.shareId` to `""`.
 Check 9 of `scripts/verify.sh` then fails, because it looks for the board. Change that check in the same change.
 
+## Share card and search engines
+
+A link to the site shows a card with an image on social platforms. The default image is `static/images/og-card.png`.
+
+To change the text of the image:
+
+1. Change the text in `scripts/og-card.html`.
+2. Open the file in a browser window of 1200 x 630 px and take a screenshot. Or ask Claude Code to make the image again.
+3. Save the screenshot as `static/images/og-card.png`.
+
+To use a different image for one post, set `cover.image` in its front matter.
+A platform keeps an old image for some time. A new image does not show immediately.
+
+To verify the site in Google Search Console:
+
+1. Open https://search.google.com/search-console and add the property `https://anguliachao.github.io/` (type "URL prefix").
+2. Select the verification method "HTML tag". Copy the value of `content`.
+3. Put the value in `params.siteVerification.google` in `config.yml`. Publish the site.
+4. Select "Verify" in Search Console.
+5. Open "Sitemaps" and submit `sitemap.xml`.
 ## Verify
 
 1. Run `scripts/verify.sh`.
