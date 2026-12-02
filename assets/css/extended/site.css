@@ -51,3 +51,58 @@
 .post-content pre code {
     tab-size: 4;
 }
+
+/* ---------- 404 page (layouts/404.html) ---------- */
+.not-found-page {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 12vh 0 8vh;
+    text-align: center;
+}
+
+.not-found-code {
+    font-size: 96px;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--tertiary);
+}
+
+.not-found-page h1 {
+    margin: 12px 0 8px;
+    font-size: 32px;
+}
+
+.not-found-page > p {
+    color: var(--secondary);
+}
+
+.not-found-links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 28px;
+    padding: 0;
+    list-style: none;
+}
+
+.not-found-button {
+    display: inline-block;
+    min-width: 96px;
+    padding: 8px 18px;
+    font-size: 16px;
+    color: var(--primary);
+    border: 1px solid var(--secondary);
+    border-radius: var(--radius);
+}
+
+.not-found-button:hover {
+    color: var(--theme);
+    background: var(--primary);
+}
+
+.not-found-button:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}

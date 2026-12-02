@@ -1,0 +1,16 @@
+{{- /*
+    Site override of the PaperMod 404 page. GitHub Pages shows /404.html for an unknown URL.
+    The links are absolute, because the page can show for a URL at any depth.
+*/ -}}
+{{- define "main" }}
+<div class="not-found-page">
+  <p class="not-found-code" aria-hidden="true">404</p>
+  <h1>Page not found</h1>
+  <p>The page does not exist, or it has a new address.</p>
+  <ul class="not-found-links">
+    <li><a class="not-found-button" href="{{ "" | absURL }}">Home</a></li>
+    <li><a class="not-found-button" href="{{ "blog/" | absURL }}">Blog</a></li>
+    <li><a class="not-found-button" href="{{ "search/" | absURL }}">Search</a></li>
+  </ul>
+</div>
+{{- end }}{{/* end main */ -}}

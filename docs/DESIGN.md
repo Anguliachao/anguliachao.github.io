@@ -60,6 +60,7 @@ The patch uses the old name `layouts/partials`. Hugo treats the two names as the
 | `layouts/_markup/render-image.html` | Overrides `render-image.html` of PaperMod. | An image that is alone in a paragraph and has a title becomes a figure with a caption. |
 | `layouts/projects/list.html` | New. Hugo uses it for the `projects` section and not PaperMod `list.html`. | Card grid, sorted by `weight`, then by `date` (newest first). |
 | `layouts/projects/single.html` | New. Hugo uses it for the `projects` section and not PaperMod `single.html`. | Title, summary, link buttons, optional iframe, body. It has no comment area. |
+| `layouts/404.html` | Overrides `404.html` of PaperMod. | The PaperMod page shows only "404". The site page has a message and links to the home page, the blog, and the search page. |
 | `assets/css/extended/custom.css` | Replaces `custom.css` of the patch (same file name). | The patch file styles the old header and makes blog pages 1072 px wide. The site file sets page widths and the menu for narrow screens. |
 | `assets/css/extended/site.css` | New. | `[data-theme="dark"]` rules, because the patch uses the old `.dark` class. Plain background for the home page, the publication list, and the news list. |
 | `assets/css/extended/blog.css` | New. | Scroll boxes for wide equations and wide tables. White background for SVG images in dark mode. |
@@ -310,7 +311,7 @@ The exit code is not 0 if a check fails.
 | 7 | Leftovers | No HTML file contains template placeholders or Hugo error text. |
 | 8 | Math | Hugo rendered math in one or more blog posts. Only pages with math load the KaTeX stylesheet. |
 | 9 | Stats board | The board markup is on the home page only. The home page loads the board script. A build with an empty `shareId` has no board. `static/data/world-map.json` has a correct structure. |
-| 10 | Extras | If a publication has `bibtex`, the home page and the publication list have the BibTeX data and the cite script. No two publications have the same title. Each blog post in the build has the citation section, unless it sets `cite: false`. The share card image is in the build, and the home page and the blog posts have `og:image`. |
+| 10 | Extras | If a publication has `bibtex`, the home page and the publication list have the BibTeX data and the cite script. No two publications have the same title. Each blog post in the build has the citation section, unless it sets `cite: false`. The share card image is in the build, and the home page and the blog posts have `og:image`. `404.html` is the site page. |
 
 `scripts/check_links.py` does not check external links.
 Check 4 and check 6 fail if you turn giscus or Umami off in `config.yml`. Update the check in the same change.

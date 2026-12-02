@@ -238,6 +238,11 @@ for page in ["public/index.html"] + glob.glob("public/blog/posts/*/index.html"):
     if not re.search(r'property="?og:image"?', read(page)):
         faults.append("no og:image in " + page)
 
+# 404 page: the site page, with a link to the home page.
+missing = read("public/404.html")
+if "not-found-page" not in missing or not re.search(r'not-found-button"? href="?https?://', missing):
+    faults.append("public/404.html is not the site 404 page")
+
 print("; ".join(faults))
 PY
 )" || problems="${problems:-the Python part of this check failed}"
