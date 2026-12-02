@@ -61,11 +61,14 @@ The patch uses the old name `layouts/partials`. Hugo treats the two names as the
 | `layouts/projects/list.html` | New. Hugo uses it for the `projects` section and not PaperMod `list.html`. | Card grid, sorted by `weight`, then by `date` (newest first). |
 | `layouts/projects/single.html` | New. Hugo uses it for the `projects` section and not PaperMod `single.html`. | Title, summary, link buttons, optional iframe, body. It has no comment area. |
 | `layouts/404.html` | Overrides `404.html` of PaperMod. | The PaperMod page shows only "404". The site page has a message and links to the home page, the blog, and the search page. |
+| `layouts/baseof.html` | Overrides `baseof.html` of PaperMod. Copy of the PaperMod file with one change. | A page with `lang: zh` gets `<html lang="zh-CN">`. |
+| `layouts/_partials/post_meta.html` | Overrides `post_meta.html` of PaperMod. Copy of the PaperMod file with one addition. | A post with `lang: zh` gets the mark "中文" before the date. The mark links to `/tags/中文/`. |
 | `assets/css/extended/custom.css` | Replaces `custom.css` of the patch (same file name). | The patch file styles the old header and makes blog pages 1072 px wide. The site file sets page widths and the menu for narrow screens. |
 | `assets/css/extended/site.css` | New. | `[data-theme="dark"]` rules, because the patch uses the old `.dark` class. Plain background for the home page, the publication list, and the news list. |
 | `assets/css/extended/blog.css` | New. | Scroll boxes for wide equations and wide tables. White background for SVG images in dark mode. |
 | `assets/css/extended/comments.css` | New. | Style of the comment area. |
 | `assets/css/extended/cite.css` | New. | Style of the "Cite" button, the BibTeX dialog, and the citation section of a blog post. |
+| `assets/css/extended/cjk.css` | New. | Fonts, line height, and justification for a page with `lang="zh-CN"`. Style of the mark "中文". |
 | `assets/css/extended/stats-board.css` | New. | Style of the statistics board. |
 | `assets/css/extended/projects.css` | New. | Card grid, link buttons, and the iframe box. |
 
@@ -90,6 +93,7 @@ If you change a field, change the archetype, `.pages.yml`, and this section.
 | `ShowToc`, `TocOpen` | No | Table of contents. The defaults are in `params`. |
 | `comments` | No | `false` turns comments off for the post. The default is `params.comments`. |
 | `cite` | No | `false` removes the citation section at the end of the post. |
+| `lang` | No | `zh` for a post in Chinese. The post then needs the tag `中文`. No value means English. |
 
 ### Publication: `content/pubs/<year>-<name>.md`
 
@@ -218,6 +222,12 @@ All custom parameters are in `config.yml`.
 - Hugo makes `sitemap.xml`. PaperMod makes `robots.txt`, which points to the sitemap.
 - The default share image is `static/images/og-card.png` (1200 x 630 px). `scripts/og-card.html` is its source.
 - `params.siteVerification.google` holds the Google Search Console code.
+### Chinese posts
+
+- The site has one language (English). A blog post can be in Chinese.
+- `lang: zh` in the front matter of a post changes three things: `<html lang>`, the mark "中文" in the meta line, and the giscus language.
+- The entry for readers who want only Chinese posts is the tag page `/tags/中文/`. The blog list has a link to it.
+- `hasCJKLanguage: true` in `config.yml` makes Hugo count Chinese characters for the reading time and the summary.
 ### Statistics board
 
 - The board is at the end of the home page. It has three panels: trend, top pages, and map.
@@ -312,6 +322,7 @@ The exit code is not 0 if a check fails.
 | 8 | Math | Hugo rendered math in one or more blog posts. Only pages with math load the KaTeX stylesheet. |
 | 9 | Stats board | The board markup is on the home page only. The home page loads the board script. A build with an empty `shareId` has no board. `static/data/world-map.json` has a correct structure. |
 | 10 | Extras | If a publication has `bibtex`, the home page and the publication list have the BibTeX data and the cite script. No two publications have the same title. Each blog post in the build has the citation section, unless it sets `cite: false`. The share card image is in the build, and the home page and the blog posts have `og:image`. `404.html` is the site page. |
+| 11 | Chinese posts | A post with `lang: zh` has `<html lang="zh-CN">`, the mark, and the tag `中文`. Other posts have no mark. If the build has a Chinese post, the blog list has the mark and `/tags/中文/` exists. |
 
 `scripts/check_links.py` does not check external links.
 Check 4 and check 6 fail if you turn giscus or Umami off in `config.yml`. Update the check in the same change.
@@ -338,6 +349,12 @@ To add a check:
 - The "Cite" script finds a card by its title. Two publications must not have the same title.
 - The "Cite" button of a publication needs JavaScript. `assets/js/cite.js` finds the cards by the patch class names
   `.publication-item`, `.publication-title`, and `.publication-links`. After an update of the patch, test the button.
+- `layouts/baseof.html` and `layouts/_partials/post_meta.html` are also copies of PaperMod files with small changes.
+  After an update of the PaperMod submodule, compare them with the new PaperMod files.
+- Only blog posts can be in Chinese. The menu, the dates, and labels such as "Table of Contents" stay in English.
+  On a page that is not Chinese, Chinese text uses the Chinese fonts at the end of the font list of the site.
+- If no published Chinese post remains (deleted, draft, or future date), `/tags/中文/` no longer exists. Then also delete the link to it in `content/blog/_index.md`.
+- Check 10 and check 11 find a post by its file name in `content/blog/posts/`. They do not test a post with `slug` or `url`, or a post that is a directory.
 - `layouts/_partials/header.html` and `footer.html` are copies of PaperMod files with small additions.
   After an update of the PaperMod submodule, compare them with the new PaperMod files.
 - The blog list shows pagination links only if there are more posts than `pagination.pagerSize` (10).
@@ -357,6 +374,7 @@ The decisions of the initial build are in `docs/PLAN.md`.
 
 | Date | Decision | Reason |
 
+| 2026-12-03 | Support Chinese blog posts in the one-language site with `lang: zh` and the tag `中文`. Do not use the multilingual mode of Hugo. | The owner selected this. The multilingual mode needs two copies of the profile and the menu, and the patch has English headings in its templates. |
 | 2026-12-03 | Add the "Cite" button of a publication with a script, not with a template override. | The card template is in the patch. The patch has no license file. |
 |---|---|---|
 | 2026-12-03 | Draw the trend line only if 3 or more days of the selected period have page views. | With 1 or 2 days of data, the line lies on the baseline and looks like an error. The owner confirmed this rule. |

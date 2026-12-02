@@ -53,7 +53,7 @@ Do these steps one time on each computer.
    `git config user.name "Anguliachao"`
    `git config user.email "Anguliachao@users.noreply.github.com"`
 10. Run `git config user.email` and `git remote -v`. Make sure that both show the account Anguliachao.
-11. Run `scripts/verify.sh`. Make sure that the last line is `SUMMARY  10 passed, 0 failed`.
+11. Run `scripts/verify.sh`. Make sure that the last line is `SUMMARY  11 passed, 0 failed`.
 
 `scripts/verify.sh` needs `hugo`, `bash`, and `python3`. It does not need a network connection.
 If a check fails on a new clone, first compare the Hugo version with step 2.
@@ -78,6 +78,7 @@ You can add, edit, or delete a blog post in three ways.
 | `TocOpen` | `true` opens the table of contents by default. |
 | `comments` | `false` turns comments off for this post. |
 | `cite` | `false` removes the citation section at the end of the post. |
+| `lang` | `zh` for a post in Chinese. |
 
 ### Way 1: command line
 
@@ -118,6 +119,18 @@ Pages CMS cannot edit `config.yml`.
 
 After a change in the GitHub web editor or in Pages CMS, run `git pull` in the local copy.
 
+### A post in Chinese
+
+1. Create the post as usual.
+2. Set `lang: zh` in the front matter.
+3. Add `中文` to `tags`.
+4. Write `title`, `summary`, and the body in Chinese.
+
+The post then shows the mark "中文" in the blog list. The page uses Chinese fonts and spacing.
+`/tags/中文/` lists all posts in Chinese. `content/blog/posts/zhongwen-shili.md` is an example.
+
+If no published post in Chinese remains (deleted, draft, or future date), also delete the line with the link `/tags/中文/` in `content/blog/_index.md`.
+Without a published Chinese post, that tag page does not exist, and `scripts/verify.sh` finds a broken link.
 ### Citation section of a post
 
 Each post ends with a "Citation" section. It has a text citation and a BibTeX entry.
@@ -326,7 +339,7 @@ To verify the site in Google Search Console:
 
 1. Run `scripts/verify.sh`.
 2. Make sure that each line starts with `PASS`.
-3. Make sure that the last line is `SUMMARY  10 passed, 0 failed`.
+3. Make sure that the last line is `SUMMARY  11 passed, 0 failed`.
 
 The script builds the site into `public/` and checks the result. It does not use the network.
 If a line starts with `FAIL`, correct the problem before you publish.

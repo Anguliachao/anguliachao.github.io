@@ -253,6 +253,52 @@ PY
   fi
 }
 
+check_chinese() {
+  # A post with `lang: zh` has <html lang="zh-CN">, the mark, and the tag. A post without it has no mark.
+  # If the build has a Chinese post, the tag page exists.
+  local problems
+  problems="$(python3 - <<'PY'
+import glob, os, re
+
+def read(path):
+    try:
+        return open(path, encoding="utf-8").read()
+    except OSError:
+        return ""
+
+faults = []
+count = 0
+for source in glob.glob("content/blog/posts/*.md"):
+    text = read(source)
+    page = "public/blog/posts/%s/index.html" % os.path.basename(source)[:-3].lower()
+    if not os.path.isfile(page):
+        continue   # Hugo did not build this post (draft, future date, or expired)
+    chinese = bool(re.search(r"^lang:\s*[\"']?zh[\"']?\s*(#.*)?$", text, re.M))
+    count += chinese
+    html = read(page)
+    tag = re.search(r"<html[^>]*>", html)
+    is_zh = bool(tag and re.search(r'lang="?zh-CN', tag.group(0)))
+    mark = "lang-badge" in html
+    if chinese != is_zh or chinese != mark:
+        faults.append("wrong lang attribute or mark in " + source)
+    # The tag page of Chinese posts must list the post. This works for each YAML form of `tags`.
+    if chinese and ("/blog/posts/%s/" % os.path.basename(source)[:-3].lower()) not in read("public/tags/中文/index.html"):
+        faults.append("no tag 中文 in " + source)
+# With no Chinese post in the build, there is nothing more to test.
+if count and "lang-badge" not in read("public/blog/index.html"):
+    faults.append("no mark in the blog list")
+if count and not os.path.isfile("public/tags/中文/index.html"):
+    faults.append("no tag page /tags/中文/")
+print("; ".join(faults))
+PY
+)" || problems="${problems:-the Python part of this check failed}"
+  if [ -z "$problems" ]; then
+    pass "11 Chinese posts: lang attribute, mark, and tag page are correct"
+  else
+    fail "11 Chinese posts: $problems"
+  fi
+}
+
 check_build
 check_pages
 check_links
@@ -263,6 +309,7 @@ check_leftovers
 check_math
 check_stats_board
 check_extras
+check_chinese
 
 echo "----"
 echo "SUMMARY  $PASSED passed, $FAILED failed"

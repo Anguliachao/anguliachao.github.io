@@ -9,5 +9,7 @@ ShowToc: true
 TocOpen: false
 comments: true
 cite: true
+# For a post in Chinese, set `lang: zh` and add the tag "中文".
+lang: ""
 ---
 

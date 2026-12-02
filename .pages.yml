@@ -40,6 +40,14 @@ content:
       - { name: TocOpen, label: Open table of contents by default, type: boolean, default: false }
       - { name: comments, label: Show comments, type: boolean, default: true }
       - { name: cite, label: Show citation section, type: boolean, default: true }
+      - name: lang
+        label: Language
+        type: select
+        description: Select "zh" for a post in Chinese. Also add the tag 中文 to the post.
+        options:
+          values:
+            - { value: "", label: English }
+            - { value: zh, label: Chinese (zh) }
       - name: body
         label: Body
         type: rich-text

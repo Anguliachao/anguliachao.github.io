@@ -1,0 +1,36 @@
+{{- /*
+    Site override of the PaperMod post meta line (date, reading time, author).
+    Addition: a post with `lang: zh` gets a "中文" mark at the start. The mark is a link to the tag page of Chinese posts.
+    After an update of the PaperMod submodule, compare this file with the PaperMod file.
+*/ -}}
+{{- $meta := slice }}
+
+{{- if eq .Params.lang "zh" -}}
+    {{- $zh := "tags/中文/" | relURL -}}
+    {{- with site.GetPage "/tags/中文" }}{{ $zh = .RelPermalink }}{{ end -}}
+    {{- $meta = $meta | append (printf "<a class='lang-badge' lang='zh-CN' href='%s' title='Posts in Chinese'>中文</a>" $zh) }}
+{{- end }}
+
+{{- if not .Date.IsZero -}}
+    {{- $meta = $meta | append (printf "<span title='%s'>%s</span>" (.Date | time.Format "2006-01-02T15:04:05-07:00") (.Date | time.Format (default ":date_long" site.Params.DateFormat))) }}
+{{- end }}
+
+{{- if (.Param "ShowReadingTime") -}}
+    {{- $meta = $meta | append (printf "<span>%s</span>" (i18n "read_time" .ReadingTime | default (printf "%d min" .ReadingTime))) }}
+{{- end }}
+
+{{- if (.Param "ShowWordCount") -}}
+    {{- $meta = $meta | append (printf "<span>%s</span>" (i18n "words" .WordCount | default (printf "%d words" .WordCount))) }}
+{{- end }}
+
+{{- if not (.Param "hideAuthor") -}}
+    {{- with (partial "author.html" .) }}
+        {{- $meta = $meta | append (printf "<span>%s</span>" .) }}
+    {{- end }}
+{{- end }}
+
+{{/* Combine all meta information into a single string with separators and render it as HTML.*/}}
+
+{{- with $meta }}
+    {{- delimit . "&nbsp;·&nbsp;" | safeHTML -}}
+{{- end -}}

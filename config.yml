@@ -6,6 +6,8 @@ theme: [PaperMod-academic-patch, hugo-PaperMod]
 
 enableRobotsTXT: true
 enableEmoji: true
+# Count Chinese characters correctly for the reading time and the summary.
+hasCJKLanguage: true
 buildDrafts: false
 buildFuture: false
 buildExpired: false

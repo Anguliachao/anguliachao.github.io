@@ -57,6 +57,7 @@ There is no backend and no database. All content is Markdown, YAML, and images i
 - `README.md`: instructions for the site owner.
 - `.claude/settings.json`: shared permission rules (ask before `git commit` and `git push`; deny force push, global git configuration, and `gh`). `.claude/settings.local.json` is for one computer only. Git ignores it.
 - `layouts/_partials/stats_board.html`, `assets/js/stats-board.js`, `static/data/world-map.json`: statistics board on the home page. See `docs/DESIGN.md`, section 5.
+- `layouts/baseof.html`, `layouts/404.html`, `assets/js/cite.js`, `scripts/og-card.html`: see the override table in `docs/DESIGN.md`, section 2.
 - `docs/DESIGN.md`: how the site works now. Read it before a change to structure, layout, or configuration.
 - `docs/PLAN.md`: plan, decision log, and review results of the initial build. This is an archive. Do not update it after the initial build.
 

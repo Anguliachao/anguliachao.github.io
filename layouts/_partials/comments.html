@@ -17,7 +17,7 @@
   "data-reactions-enabled" (string ($g.reactionsEnabled | default "1"))
   "data-emit-metadata" (string ($g.emitMetadata | default "0"))
   "data-input-position" (string ($g.inputPosition | default "bottom"))
-  "data-lang" (string ($g.lang | default "en"))
+  "data-lang" (cond (eq .Params.lang "zh") "zh-CN" (string ($g.lang | default "en")))
   "data-loading" "lazy"
 -}}
 {{- $cfg := dict
