@@ -1,0 +1,296 @@
+# DESIGN.md — how the site works
+
+This file describes the current state of the site.
+If you change the architecture, a theme override, a custom parameter, or the content model, update this file.
+`docs/PLAN.md` is the record of the initial build. Do not update it.
+
+## 1. Architecture
+
+- Hugo v0.171.0 builds all pages from `content/`, `config.yml`, `layouts/`, `assets/`, and `static/`.
+- The base theme is `themes/hugo-PaperMod`. It supplies the blog, the archive, the search page, and the tags.
+- `themes/PaperMod-academic-patch` supplies the home page, the publication list, and the news list.
+- The theme order in `config.yml` is `[PaperMod-academic-patch, hugo-PaperMod]`.
+- Hugo looks for a file first in the repository, then in the patch, then in PaperMod.
+- GitHub Actions builds the site after each push to `main`. GitHub Pages serves the result.
+- The browser of a visitor loads these external resources:
+  - giscus (`giscus.app`) loads the comment area of a blog post.
+  - Umami (`cloud.umami.is`) loads the analytics script.
+  - jsDelivr (`cdn.jsdelivr.net`) supplies the KaTeX stylesheet for pages with math.
+  - Shields.io (`img.shields.io`) supplies the star badge of a publication. The patch adds the badge if `code` is a github.com URL.
+  - A project page with `embed` loads that URL in an iframe. The placeholder project loads OpenStreetMap.
+- Pages CMS (`app.pagescms.org`) is an editor. It reads `.pages.yml` and commits content to `main`.
+- The site has no backend, no database, and no Node build chain.
+
+| Menu item | URL | Source | Template |
+|---|---|---|---|
+| Home | `/` | `params.profileMode`, `content/about.md`, publications, news | patch `home.html` |
+| Publications | `/pubs/` | `content/pubs/*.md` | patch `publications.html` |
+| Projects | `/projects/` | `content/projects/*.md` | `layouts/projects/list.html` |
+| Blog | `/blog/` | `content/blog/posts/*.md` | PaperMod `list.html` |
+| Archive | `/archives/` | `content/archives.md` | PaperMod `archives.html` |
+| Search | `/search/` | `content/search.md`, `/index.json` | PaperMod `search.html` |
+| Tags | `/tags/` | `tags` of blog posts | PaperMod `taxonomy.html` |
+
+Other URLs are `/blog/posts/<file>/`, `/projects/<file>/`, `/news/`, and `/demos/<name>/`.
+`content/pubs/_index.md` sets `type: publications`. `content/news/_index.md` sets `type: news`.
+
+## 2. Theme overrides
+
+Do not change files in `themes/`. A site file with the same path replaces a theme file.
+The site and PaperMod use the directory names `layouts/_partials` and `layouts/_markup`.
+The patch uses the old name `layouts/partials`. Hugo treats the two names as the same path.
+
+| Site file | Relation to the themes | Reason |
+|---|---|---|
+| `layouts/_partials/header.html` | Overrides `header.html` of the patch and of PaperMod. Copy of the PaperMod file plus a menu button. A menu item is also active on the pages below its URL. | The patch header is for an old PaperMod. It breaks the theme toggle and the menu style. |
+| `layouts/_partials/footer.html` | Overrides `footer.html` of the patch and of PaperMod. Copy of the PaperMod file plus the build date and a credit for the patch. | The patch footer is for an old PaperMod. It breaks the theme toggle and the scroll-to-top button. PaperMod caches the footer, thus the footer shows the build date and not a page date. |
+| `layouts/_partials/extend_footer.html` | Overrides `extend_footer.html` of the patch. | It has the script that opens and closes the menu on narrow screens. |
+| `layouts/_partials/extend_head.html` | Overrides the empty PaperMod hook. | It loads the KaTeX stylesheet on pages with math. It calls `analytics.html`. |
+| `layouts/_partials/comments.html` | Overrides the empty PaperMod partial. | It loads giscus with an inline script. A `MutationObserver` keeps the comment theme the same as the site theme. |
+| `layouts/_partials/analytics.html` | New. | It calls one partial for each key in `params.analytics`, only in a production build. |
+| `layouts/_partials/analytics/umami.html` | New. | Umami script. It renders nothing if `websiteId` is empty. |
+| `layouts/_partials/analytics/baidu.html` | New. | Baidu Tongji script. It renders nothing if `id` is empty. |
+| `layouts/_markup/render-passthrough.html` | New. | It renders math at build time with `transform.ToMath`. It sets the `hasMath` flag in the page store. |
+| `layouts/_markup/render-link.html` | Overrides `render-link.html` of the patch. | The patch file adds white space in each link. An external link opens in a new tab. |
+| `layouts/_markup/render-image.html` | Overrides `render-image.html` of PaperMod. | An image that is alone in a paragraph and has a title becomes a figure with a caption. |
+| `layouts/projects/list.html` | New. Hugo uses it for the `projects` section and not PaperMod `list.html`. | Card grid, sorted by `weight`, then by `date` (newest first). |
+| `layouts/projects/single.html` | New. Hugo uses it for the `projects` section and not PaperMod `single.html`. | Title, summary, link buttons, optional iframe, body. It has no comment area. |
+| `assets/css/extended/custom.css` | Replaces `custom.css` of the patch (same file name). | The patch file styles the old header and makes blog pages 1072 px wide. The site file sets page widths and the menu for narrow screens. |
+| `assets/css/extended/site.css` | New. | `[data-theme="dark"]` rules, because the patch uses the old `.dark` class. Plain background for the home page, the publication list, and the news list. |
+| `assets/css/extended/blog.css` | New. | Scroll boxes for wide equations and wide tables. White background for SVG images in dark mode. |
+| `assets/css/extended/comments.css` | New. | Style of the comment area. |
+| `assets/css/extended/projects.css` | New. | Card grid, link buttons, and the iframe box. |
+
+The site does not override `index_profile_academic.html` of the patch (see section 9).
+To add an analytics provider, do the steps in the comment at the top of `layouts/_partials/analytics.html`.
+
+## 3. Content model
+
+The archetypes in `archetypes/` and the collections in `.pages.yml` use the same fields.
+If you change a field, change the archetype, `.pages.yml`, and this section.
+
+### Blog post: `content/blog/posts/<name>.md`
+
+| Field | Required | Meaning |
+|---|---|---|
+| `title` | Yes | Title. |
+| `date` | Yes | Publication date. Hugo does not build a post with a future date. |
+| `draft` | No | `true` keeps the post unpublished. The archetype sets `true`. |
+| `author` | No | Author name. The default is `params.author`. |
+| `tags` | No | List of tags. |
+| `summary` | No | Text for the blog list. Required in practice if the first paragraph has math. |
+| `ShowToc`, `TocOpen` | No | Table of contents. The defaults are in `params`. |
+| `comments` | No | `false` turns comments off for the post. The default is `params.comments`. |
+
+### Publication: `content/pubs/<year>-<name>.md`
+
+| Field | Required | Meaning |
+|---|---|---|
+| `title` | Yes | Title. |
+| `date` | Yes | Publication date. The list shows the year. |
+| `authors` | No | List of names. The name equal to `params.profileMode.nameInPub` is bold. |
+| `equal_contributors`, `corresponding_authors` | No | Lists of names from `authors`. The patch marks these names. |
+| `venue`, `abbr`, `award` | No | Full venue name, venue badge, award badge. |
+| `selected` | No | `true` shows the publication on the home page. |
+| `topics` | No | List of topics for the "By Topic" view. |
+| `preview` | No | File name of a thumbnail in `content/pubs/preview/`. |
+| `full_text`, `html`, `code`, `poster`, `website` | No | URLs of the link buttons. |
+| Body | No | One-line description. |
+
+`content/pubs/preview/index.md` is a headless page. It makes the thumbnails page resources.
+
+### News item: `content/news/<yyyy-mm-dd>-<name>.md`
+
+| Field | Required | Meaning |
+|---|---|---|
+| `title` | Yes | For the file name in Pages CMS only. The site does not show it. |
+| `date` | Yes | Date of the news item. The lists sort by this date. |
+| Body | Yes | News text. |
+
+The home page shows the 5 newest news items. `/news/` groups all news items by year.
+
+### Project: `content/projects/<name>.md`
+
+| Field | Required | Meaning |
+|---|---|---|
+| `title` | Yes | Title. |
+| `date` | Yes | Date. It is the second sort key. |
+| `summary` | No | Text on the card and below the title of the project page. |
+| `image` | No | Card image, a path such as `/images/projects/<file>` in `static/`. |
+| `weight` | No | Sort order. Small numbers come first. |
+| `links` | No | List of buttons. Each entry has `label` and `url`. |
+| `embed` | No | URL that the project page shows in an iframe. |
+| `draft` | No | `true` keeps the project unpublished. The archetype sets `true`. |
+
+A static demo is a directory `static/demos/<name>/` with an `index.html`. Its URL is `/demos/<name>/`.
+
+### Single pages
+
+- `content/about.md`: the bio on the home page. Its `build` front matter prevents a page of its own.
+- `content/archives.md` (`layout: archives`) and `content/search.md` (`layout: search`) make the two PaperMod pages.
+- The two files are in `content/`, not in `content/blog/`. In `content/blog/`, they would show as blog posts.
+
+## 4. Configuration
+
+All custom parameters are in `config.yml`.
+
+| Parameter | Use |
+|---|---|
+| `params.profileMode` | Home page profile of the patch. `enabled` and `academic` must be `true`. |
+| `params.profileMode.imageUrl` | Avatar path below `assets/`. `imageWidth`, `imageHeight`, and `imageTitle` belong to it. |
+| `params.profileMode.title`, `subtitle`, `affiliation`, `email` | Name, position, affiliation, and email below the avatar. |
+| `params.profileMode.nameInPub` | Author name that is bold in publication lists. |
+| `params.profileMode.experience` | List of `period` and `description`. |
+| `params.profileMode.awards` | List of `year`, `name`, and `organization`. |
+| `params.profileMode.sideBySideAbout`, `showToc` | Layout options of the patch. The two values are `false`. |
+| `params.socialIcons` | List of `name`, `title`, and `url`. The home page shows the icons. |
+| `params.mainSections` | `[blog]`. The archive and the post navigation use only this section. |
+| `params.comments` | Main switch for comments. A post can set `comments: false`. |
+| `params.giscus` | giscus values (see section 5). |
+| `params.analytics` | One key for each analytics provider (see section 5). |
+| `cascade` | `build.render: never` and `build.list: local` for `/news/**` and `/pubs/**`. These items have no page of their own. |
+| `markup.goldmark.extensions.passthrough` | Math delimiters: `$...$` and `\(...\)` inline, `$$...$$` and `\[...\]` block. |
+| `markup.goldmark.renderer.unsafe` | `true`. Markdown files can contain HTML. |
+| `markup.goldmark.parser.wrapStandAloneImageWithinParagraph` | `false`. `render-image.html` needs this value to make a figure. |
+| `outputs.home` | `[HTML, RSS, JSON]`. The search page reads `/index.json`. |
+| `pagination.pagerSize` | `10` posts on each page of the blog list. |
+
+`cascade` uses `target`, because Hugo 0.171 has no `_target`. The site uses `locale`, because Hugo deprecated `languageCode`.
+
+## 5. External services
+
+### giscus
+
+- `layouts/_partials/comments.html` renders the comment area. PaperMod `single.html` calls it if `comments` is true.
+- The partial renders only on a blog post, and only if `repo`, `repoId`, `category`, and `categoryId` are set.
+- giscus stores comments in GitHub Discussions of `params.giscus.repo`, in the category `params.giscus.category`.
+- `mapping: pathname` connects a post to a discussion by its URL path. If a post gets a new file name, it loses its comments.
+- `lightTheme` and `darkTheme` are the giscus themes for the two site themes.
+- `discussionsUrl` and `contactEmail` supply the fallback line below the comment area.
+- Switches: `comments` in a post, `params.comments`, and the four values in `params.giscus`.
+- Preconditions on GitHub: Discussions is on, and the giscus app is installed on the repository.
+
+### Umami and Baidu Tongji
+
+- `extend_head.html` calls `analytics.html`. `analytics.html` does nothing unless `hugo.IsProduction` is true.
+- `hugo server` uses the development environment, thus a local preview sends no analytics data.
+- `params.analytics.umami` has `websiteId`, `scriptUrl`, and `domains`. An empty `websiteId` turns Umami off.
+- `params.analytics.baidu.id` is empty. A value turns Baidu Tongji on.
+- If a key in `params.analytics` has no partial, the build prints a warning.
+
+### Pages CMS
+
+- `.pages.yml` defines five entries: `blog`, `pubs`, `news`, `projects`, and `about`.
+- It defines two media directories: `static/images` (output `/images`) and `content/pubs/preview`.
+- `preview` of a publication is a text field. An image field would write a full path, not a file name.
+- `settings.content.merge: true` keeps front matter keys that `.pages.yml` does not describe.
+- Pages CMS does not edit `config.yml`. The CMS would remove the comments in the file.
+- Precondition on GitHub: the Pages CMS GitHub app is installed on the repository.
+
+### KaTeX stylesheet
+
+- Hugo renders math to HTML at build time. The page needs only the KaTeX stylesheet.
+- `extend_head.html` adds the stylesheet from jsDelivr only if the page has the `hasMath` flag.
+- The version and the integrity hash are in `extend_head.html` (see section 9).
+
+## 6. Deployment
+
+`.github/workflows/deploy.yml` runs on a push to `main` and on a manual start (`workflow_dispatch`).
+
+Job `build`:
+
+1. Checkout the repository with the theme submodules.
+2. Configure GitHub Pages (`actions/configure-pages`).
+3. Download Hugo `HUGO_VERSION` (linux-amd64) from the Hugo releases and add it to the path.
+4. Print the Hugo version.
+5. Run `hugo --gc --minify --baseURL <Pages base URL>/` with `HUGO_ENVIRONMENT=production` and `TZ=Asia/Singapore`.
+6. Upload `public/` as the Pages artifact.
+
+Job `deploy` publishes the artifact with `actions/deploy-pages`.
+A new run waits for a run that is in progress. The workflow does not cancel a run that is in progress.
+
+Version pins:
+
+- Hugo: `HUGO_VERSION: 0.171.0` in the workflow. `CLAUDE.md` states the same version for the local computer.
+- `themes/hugo-PaperMod`: submodule commit `1181196`.
+- `themes/PaperMod-academic-patch`: branch `main`, submodule commit `692a195`.
+- To see the pins, run `git submodule status`. A theme changes only if you commit a new submodule pointer.
+- In GitHub "Settings" > "Pages", "Source" must be "GitHub Actions".
+
+## 7. Visual design
+
+| To change | File |
+|---|---|
+| Colours, fonts, and spacing for the full site | `assets/css/extended/site.css`. Override the PaperMod variables there. |
+| The PaperMod variables (read only) | `themes/hugo-PaperMod/assets/css/core/theme-vars.css` (`--gap`, `--radius`, `--theme`, `--primary`, `--main-width`, `--nav-width`, and others) |
+| The font family (read only) | `themes/hugo-PaperMod/assets/css/core/reset.css`. Override `body { font-family }` in `site.css`. |
+| Link colour in dark mode on patch pages | `--link-color` in `assets/css/extended/site.css` |
+| Page widths | `assets/css/extended/custom.css`, part "Page widths" |
+| Menu breakpoint for narrow screens | `assets/css/extended/custom.css`, `@media screen and (max-width: 860px)` |
+| Blog post details (equations, tables, SVG images) | `assets/css/extended/blog.css` |
+| Comment area | `assets/css/extended/comments.css` |
+| Project cards, buttons, and iframe box | `assets/css/extended/projects.css`. The grid changes at 600 px. |
+| Home page, publication list, news list | Styles are in the patch (`academic_home.css`, `publications.css`, `publication_item.css`, `news.css`). Add overrides to `site.css`. The patch files load after `site.css`, thus an override needs a more specific selector (for example, a `.main` prefix). |
+
+- Blog pages use the PaperMod width `--main-width` (720 px).
+- The home page, the publication list, the news list, and the project list are 900 px wide.
+- The header and the footer use `--nav-width` (1024 px).
+- Dark mode uses the attribute `data-theme="dark"` on the `<html>` element. `params.defaultTheme` is `auto`.
+- After a style change, check screenshots at 1280 px and 390 px, in light mode and dark mode.
+
+## 8. Verification
+
+`scripts/verify.sh` builds the site and checks the output in `public/`.
+It uses bash and the Python standard library. It does not use the network.
+It prints one `PASS` or `FAIL` line for each check, then a `SUMMARY` line.
+The exit code is not 0 if a check fails.
+
+| # | Check | What it does |
+|---|---|---|
+| 1 | Production build | Deletes `public/`. Runs `hugo --gc --minify` in the production environment. Fails on an error. Prints the number of warnings. |
+| 2 | Key pages | Makes sure that the main pages, `index.json`, and one or more blog posts are in `public/`. |
+| 3 | Internal links | Runs `scripts/check_links.py public`. Each internal `href`, `src`, `poster`, `data-src`, and `srcset` target must be a file. |
+| 4 | giscus scope | The giscus script is on one or more blog posts and on no other page. |
+| 5 | giscus empty values | Builds with empty giscus values. No page contains giscus markup. |
+| 6 | Analytics | The Umami script is in the production build and not in a development build. |
+| 7 | Leftovers | No HTML file contains template placeholders or Hugo error text. |
+| 8 | Math | Hugo rendered math in one or more blog posts. Only pages with math load the KaTeX stylesheet. |
+
+`scripts/check_links.py` does not check external links.
+Check 4 and check 6 fail if you turn giscus or Umami off in `config.yml`. Update the check in the same change.
+
+To add a check:
+
+1. Write a function `check_<name>` in `scripts/verify.sh`.
+2. Call `pass "<n> <text>"` or `fail "<n> <text>"` one time in the function.
+3. Add a call of the function before the `SUMMARY` lines at the end of the script.
+4. Keep the check independent of the network and of visual details.
+
+## 9. Known limits
+
+- `index_profile_academic.html` of the patch calls `hugo.IsExtended`. Hugo 0.171 prints an INFO message for this call.
+  The message shows only with `hugo --logLevel info`. The build has no warning.
+  Before an upgrade to a Hugo version that removes the function, override the partial at site level.
+- The patch repository has no license file. Do not copy patch code or patch example content into this repository.
+  Use the patch only as a submodule.
+- Pages CMS edits the body of a post in a rich-text editor. The editor can change math, footnotes, or code block options.
+  After the first edit of a post with math in Pages CMS, examine the commit diff.
+- `layouts/_partials/header.html` and `footer.html` are copies of PaperMod files with small additions.
+  After an update of the PaperMod submodule, compare them with the new PaperMod files.
+- The blog list shows pagination links only if there are more posts than `pagination.pagerSize` (10).
+- The KaTeX stylesheet version in `layouts/_partials/extend_head.html` must be the KaTeX version of Hugo.
+  The current version is `0.18.4`. After a Hugo upgrade, do these steps:
+  1. Run `hugo env` and read the line `github.com/KaTeX/KaTeX`.
+  2. If the version is different, change `$katexVersion` in `extend_head.html`.
+  3. Change `$katexIntegrity` to the SHA-384 hash of the new `katex.min.css`.
+- The default branch of the patch repository is `exampleSite`. The submodule follows the branch `main`.
+- A publication, a news item, and the About text have no page of their own. The search page does not find them.
+- The search index (`/index.json`) contains blog posts and project pages.
+
+## 10. Decision log
+
+Record each important decision after the initial build as a new row in this table.
+The decisions of the initial build are in `docs/PLAN.md`.
+
+| Date | Decision | Reason |
+|---|---|---|

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 210" role="img" aria-label="Placeholder figure for paper two">
+  <rect width="280" height="210" fill="#f3ece4"/>
+  <rect x="45" y="110" width="40" height="65" fill="#a67c00"/>
+  <rect x="105" y="75" width="40" height="100" fill="#c79a1c"/>
+  <rect x="165" y="95" width="40" height="80" fill="#a67c00"/>
+  <rect x="225" y="45" width="25" height="130" fill="#c79a1c"/>
+  <line x1="30" y1="175" x2="260" y2="175" stroke="#5c6b7a" stroke-width="3"/>
+</svg>

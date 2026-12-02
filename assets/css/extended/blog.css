@@ -1,0 +1,21 @@
+/* Blog: small additions to the stock PaperMod look. */
+
+/* A wide display equation scrolls inside its own box. */
+.post-content .katex-display {
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 4px 0;
+}
+
+/* A wide table scrolls inside its own box on a narrow screen. */
+@media screen and (max-width: 768px) {
+    .post-content table {
+        display: block;
+        overflow-x: auto;
+    }
+}
+
+/* A light image keeps a readable background in dark mode. */
+[data-theme="dark"] .post-content img[src$=".svg"] {
+    background: #fff;
+}

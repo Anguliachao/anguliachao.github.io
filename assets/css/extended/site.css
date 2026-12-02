@@ -1,0 +1,47 @@
+/*
+ * Site-level style changes that are not specific to one module.
+ * To change colours, fonts, or spacing for the full site, override PaperMod variables here.
+ * PaperMod defines the variables in themes/hugo-PaperMod/assets/css/core/theme-vars.css.
+ */
+
+/* ---------- Dark mode fixes for PaperMod-academic-patch ---------- */
+/* The patch uses the old `.dark` class. PaperMod now uses the data-theme attribute. */
+[data-theme="dark"] {
+    --link-color: #64b5f6;
+}
+
+[data-theme="dark"] .advertising-board {
+    background: rgba(100, 181, 246, 0.1);
+    border-color: var(--border);
+    border-left-color: var(--link-color);
+}
+
+/* The star badge of a publication is a light image. Make it dark in dark mode. */
+[data-theme="dark"] .publication-links img {
+    filter: invert(0.9) hue-rotate(180deg);
+}
+
+/* Keep each heading link on one line. */
+.full-list-link {
+    white-space: nowrap;
+}
+
+/* ---------- Publication list and news list ---------- */
+/* Use the PaperMod page title size, as on the other list pages. */
+/* The patch rules load after this file. The .main prefix gives these rules priority. */
+.main .publications-page .page-header h1,
+.main .news-page .page-header h1 {
+    font-size: 40px;
+}
+
+@media screen and (max-width: 768px) {
+    /* The footer text has two or three lines on a narrow screen. */
+    :root {
+        --footer-height: 120px;
+    }
+}
+
+/* ---------- Code ---------- */
+.post-content pre code {
+    tab-size: 4;
+}

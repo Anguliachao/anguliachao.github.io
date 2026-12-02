@@ -1,0 +1,200 @@
+/* Projects: card grid, link buttons, and the embedded demo frame. */
+
+.project-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--gap);
+    margin-top: var(--gap);
+}
+
+.project-card {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--entry);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.project-card:hover,
+.project-card:focus-within {
+    border-color: var(--secondary);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+    transform: translateY(-2px);
+}
+
+[data-theme="dark"] .project-card:hover,
+[data-theme="dark"] .project-card:focus-within {
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+}
+
+.project-card-media {
+    display: block;
+    aspect-ratio: 16 / 9;
+    background: var(--code-bg);
+    border-bottom: 1px solid var(--border);
+}
+
+.project-card-image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 0;
+}
+
+.project-card-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 10px;
+    padding: 16px 18px 18px;
+}
+
+.project-card-title {
+    margin: 0;
+    font-size: 20px;
+    line-height: 1.3;
+    color: var(--primary);
+}
+
+.project-card-title a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.project-card-title a:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.project-card-summary {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--secondary);
+}
+
+/* Link buttons. The list and the detail page use the same classes. */
+.project-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.project-card .project-links {
+    margin-top: auto;
+    padding-top: 4px;
+}
+
+.project-single .project-links {
+    margin-top: 16px;
+}
+
+.project-button {
+    display: inline-block;
+    padding: 5px 14px;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.6;
+    color: var(--primary);
+    text-decoration: none;
+    background: var(--theme);
+    border: 1px solid var(--secondary);
+    border-radius: var(--radius);
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.project-button:hover {
+    color: var(--theme);
+    background: var(--primary);
+    border-color: var(--primary);
+}
+
+.project-button:active {
+    transform: scale(0.97);
+}
+
+.project-card-title a:focus-visible,
+.project-button:focus-visible,
+.project-embed-caption a:focus-visible,
+.project-back:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+    border-radius: 4px;
+}
+
+.project-button:focus-visible {
+    border-radius: var(--radius);
+}
+
+/* Embedded demo on the detail page. */
+.project-embed {
+    margin: var(--gap) 0;
+}
+
+.project-embed-frame {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+}
+
+.project-embed-frame iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+}
+
+.project-embed-caption {
+    margin-top: 8px;
+    font-size: 14px;
+    color: var(--secondary);
+}
+
+.project-embed-caption a,
+.project-back {
+    color: var(--secondary);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.project-embed-caption a:hover,
+.project-back:hover {
+    color: var(--primary);
+}
+
+.project-back {
+    font-size: 14px;
+}
+
+@media (max-width: 600px) {
+    .project-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .project-embed-frame {
+        aspect-ratio: 4 / 5;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .project-card,
+    .project-button {
+        transition: none;
+    }
+
+    .project-card:hover,
+    .project-card:focus-within,
+    .project-button:active {
+        transform: none;
+    }
+}

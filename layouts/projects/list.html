@@ -1,0 +1,52 @@
+{{- define "main" }}
+{{- /* Projects list: page header, optional body text, then a card grid. */}}
+<header class="page-header">
+  <h1>{{ .Title }}</h1>
+  {{- with .Description }}
+  <div class="post-description">{{ . | markdownify }}</div>
+  {{- end }}
+</header>
+
+{{- with .Content }}
+<div class="post-content md-content">
+  {{ . }}
+</div>
+{{- end }}
+
+{{- /* Sort by weight, then by date (newest first). The sort function is stable. */}}
+{{- $pages := sort .RegularPages.ByDate.Reverse "Weight" }}
+<div class="project-grid">
+  {{- range $pages }}
+  {{- $project := . }}
+  <article class="project-card">
+    {{- with .Params.image }}
+    <a class="project-card-media" href="{{ $project.RelPermalink }}" tabindex="-1" aria-hidden="true">
+      <img class="project-card-image" src="{{ strings.TrimPrefix "/" . | relURL }}" alt="" loading="lazy" decoding="async" width="640" height="360">
+    </a>
+    {{- end }}
+    <div class="project-card-body">
+      <h2 class="project-card-title"><a href="{{ .RelPermalink }}">{{ .Title }}</a></h2>
+      {{- with .RawSummary }}
+      <p class="project-card-summary">{{ . | markdownify }}</p>
+      {{- end }}
+      {{- with .Params.links }}
+      <ul class="project-links">
+        {{- range . }}
+        {{- if and .url .label }}
+        {{- $external := or (hasPrefix .url "http://") (hasPrefix .url "https://") (hasPrefix .url "//") }}
+        <li>
+          {{- if $external }}
+          <a class="project-button" href="{{ .url }}" target="_blank" rel="noopener">{{ .label }}</a>
+          {{- else }}
+          <a class="project-button" href="{{ strings.TrimPrefix "/" .url | relURL }}">{{ .label }}</a>
+          {{- end }}
+        </li>
+        {{- end }}
+        {{- end }}
+      </ul>
+      {{- end }}
+    </div>
+  </article>
+  {{- end }}
+</div>
+{{- end }}

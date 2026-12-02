@@ -1,0 +1,16 @@
+{{- /*
+  Extra <head> content. The theme calls this partial on every page, without a cache.
+  1. KaTeX stylesheet, only on pages that contain math.
+     layouts/_markup/render-passthrough.html sets the "hasMath" flag in the page store.
+  2. Analytics scripts (see analytics.html).
+*/ -}}
+{{- /* This version must match the KaTeX version that `hugo env` shows (github.com/KaTeX/KaTeX).
+       If you change the version, change the integrity hash too. */ -}}
+{{- $katexVersion := "0.18.4" -}}
+{{- $katexIntegrity := "sha384-u1zONI5gPXUx0UKI62c75/zww972y0v2rSK5ZYlVdS6xEuWDeZWUI66v6t1gvlXJ" -}}
+{{- /* Render the page content now. The "hasMath" flag is set during this render. */ -}}
+{{- $noop := .WordCount -}}
+{{- if .Page.Store.Get "hasMath" }}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@{{ $katexVersion }}/dist/katex.min.css" integrity="{{ $katexIntegrity }}" crossorigin="anonymous">
+{{- end }}
+{{ partial "analytics.html" . }}

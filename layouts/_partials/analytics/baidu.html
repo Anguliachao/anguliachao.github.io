@@ -1,0 +1,17 @@
+{{- /*
+  Baidu Tongji analytics. Called from analytics.html in a production build.
+  Renders nothing if `params.analytics.baidu.id` is empty.
+*/ -}}
+{{- with site.Params.analytics.baidu -}}
+{{- with .id }}
+<script>
+  var _hmt = _hmt || [];
+  (function () {
+    var hm = document.createElement("script");
+    hm.src = {{ printf "https://hm.baidu.com/hm.js?%s" (urlquery (string .)) | jsonify | safeJS }};
+    var s = document.getElementsByTagName("script")[0];
+    s.parentNode.insertBefore(hm, s);
+  })();
+</script>
+{{- end -}}
+{{- end -}}

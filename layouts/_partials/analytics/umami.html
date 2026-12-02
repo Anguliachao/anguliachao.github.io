@@ -1,0 +1,10 @@
+{{- /*
+  Umami analytics. Called from analytics.html in a production build.
+  Renders nothing if `params.analytics.umami.websiteId` is empty.
+  `domains` limits tracking to the listed host names (comma-separated).
+*/ -}}
+{{- with site.Params.analytics.umami -}}
+{{- if .websiteId }}
+<script defer src="{{ .scriptUrl | default "https://cloud.umami.is/script.js" }}" data-website-id="{{ .websiteId }}"{{ with .domains }} data-domains="{{ . }}"{{ end }}></script>
+{{- end -}}
+{{- end -}}

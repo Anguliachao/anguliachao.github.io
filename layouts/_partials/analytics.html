@@ -1,0 +1,22 @@
+{{- /*
+  Analytics dispatcher. It loads scripts only in a production build.
+  Each key under `params.analytics` in config.yml is one provider.
+  Each provider has a partial with the same name in layouts/_partials/analytics/.
+  Several providers can be active at the same time.
+
+  To add a provider:
+  1. Add a key under `params.analytics` in config.yml, for example `plausible:`.
+  2. Create layouts/_partials/analytics/plausible.html (lowercase file name).
+  3. In that partial, read `site.Params.analytics.plausible`.
+  4. Render nothing if the ID of the provider is empty.
+*/ -}}
+{{- if hugo.IsProduction -}}
+  {{- range $provider, $_ := site.Params.analytics -}}
+    {{- $name := printf "analytics/%s.html" (lower $provider) -}}
+    {{- if templates.Exists (printf "_partials/%s" $name) -}}
+      {{- partial $name $ -}}
+    {{- else -}}
+      {{- warnf "analytics: no partial for provider %q (expected layouts/_partials/%s)" $provider $name -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}

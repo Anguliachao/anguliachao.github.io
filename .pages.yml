@@ -1,0 +1,169 @@
+# Pages CMS configuration (https://app.pagescms.org).
+# The fields of each collection are the front matter fields of that content type.
+# See docs/DESIGN.md, section "Content model".
+
+media:
+  - name: images
+    label: Images (blog and projects)
+    input: static/images
+    output: /images
+    categories: [image]
+  - name: pub-previews
+    label: Publication thumbnails
+    input: content/pubs/preview
+    output: /pubs/preview
+    categories: [image]
+
+content:
+  - name: blog
+    label: Blog posts
+    type: collection
+    path: content/blog/posts
+    filename: "{primary}.md"
+    exclude: [_index.md]
+    view:
+      fields: [title, date, draft]
+      primary: title
+      sort: [date, title]
+      default: { sort: date, order: desc }
+    fields:
+      - { name: title, label: Title, type: string, required: true }
+      - { name: date, label: Date, type: date, required: true }
+      - { name: draft, label: Draft (not published), type: boolean, default: true }
+      - { name: author, label: Author, type: string, default: Your Name }
+      - { name: tags, label: Tags, type: string, list: true }
+      - name: summary
+        label: Summary
+        type: text
+        description: Text for the blog list. Always fill it in if the first paragraph has math.
+      - { name: ShowToc, label: Show table of contents, type: boolean, default: true }
+      - { name: TocOpen, label: Open table of contents by default, type: boolean, default: false }
+      - { name: comments, label: Show comments, type: boolean, default: true }
+      - name: body
+        label: Body
+        type: rich-text
+        options: { media: images }
+
+  - name: pubs
+    label: Publications
+    type: collection
+    path: content/pubs
+    filename: "{year}-{primary}.md"
+    subfolders: false
+    exclude: [_index.md]
+    view:
+      fields: [title, date, selected]
+      primary: title
+      sort: [date, title]
+      default: { sort: date, order: desc }
+    fields:
+      - { name: title, label: Title, type: string, required: true }
+      - name: date
+        label: Publication date
+        type: date
+        required: true
+        description: The year in the list comes from this date.
+      - name: authors
+        label: Authors
+        type: string
+        list: true
+        description: The name that is the same as params.profileMode.nameInPub in config.yml is bold.
+      - { name: equal_contributors, label: Equal contributors (marked with *), type: string, list: true }
+      - { name: corresponding_authors, label: Corresponding authors, type: string, list: true }
+      - { name: venue, label: Venue (full name), type: string }
+      - { name: abbr, label: Venue abbreviation (badge), type: string }
+      - { name: award, label: Award (badge), type: string }
+      - { name: selected, label: Show on the home page, type: boolean, default: false }
+      - { name: topics, label: Topics, type: string, list: true }
+      - name: preview
+        label: Thumbnail file name
+        type: string
+        description: File name only, for example my-paper.png. Upload the file in Media > Publication thumbnails.
+      - { name: full_text, label: Paper URL (PDF), type: string }
+      - { name: html, label: Paper URL (web page), type: string }
+      - { name: code, label: Code URL, type: string }
+      - { name: poster, label: Poster URL, type: string }
+      - { name: website, label: Project website URL, type: string }
+      - { name: body, label: One-line description, type: text }
+
+  - name: news
+    label: News
+    type: collection
+    path: content/news
+    filename: "{year}-{month}-{day}-{primary}.md"
+    exclude: [_index.md]
+    view:
+      fields: [title, date]
+      primary: title
+      sort: [date]
+      default: { sort: date, order: desc }
+    fields:
+      - name: title
+        label: Title
+        type: string
+        required: true
+        description: Used for the file name only. The site does not show it.
+      - { name: date, label: Date, type: date, required: true }
+      - name: body
+        label: News text
+        type: rich-text
+        options: { media: images }
+
+  - name: projects
+    label: Projects
+    type: collection
+    path: content/projects
+    filename: "{primary}.md"
+    exclude: [_index.md]
+    view:
+      fields: [title, weight, draft]
+      primary: title
+      sort: [weight, date, title]
+      default: { sort: weight, order: asc }
+    fields:
+      - { name: title, label: Title, type: string, required: true }
+      - { name: date, label: Date, type: date, required: true }
+      - { name: summary, label: Summary (shown on the card), type: text }
+      - name: image
+        label: Card image
+        type: image
+        options: { media: images }
+      - { name: weight, label: Order (small numbers first), type: number, default: 10 }
+      - name: links
+        label: Link buttons
+        type: object
+        list: true
+        fields:
+          - { name: label, label: Label, type: string, required: true }
+          - { name: url, label: URL, type: string, required: true }
+      - name: embed
+        label: Embedded demo URL
+        type: string
+        description: Optional. The project page shows this URL in an iframe.
+      - { name: draft, label: Draft (not published), type: boolean, default: false }
+      - name: body
+        label: Body
+        type: rich-text
+        options: { media: images }
+
+  - name: about
+    label: About text (home page)
+    type: file
+    path: content/about.md
+    fields:
+      - { name: title, label: Title, type: string, readonly: true }
+      - name: build
+        label: Build options (do not change)
+        type: object
+        readonly: true
+        fields:
+          - { name: render, type: string }
+          - { name: list, type: string }
+      - name: body
+        label: Biography
+        type: rich-text
+
+settings:
+  content:
+    # Keep front matter keys that this file does not describe.
+    merge: true

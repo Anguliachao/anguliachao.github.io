@@ -1,0 +1,12 @@
+{{- /*
+    Site override. It replaces render-link.html of PaperMod-academic-patch.
+    Reason: the patch file adds white space in each link. The underline then includes a space.
+    An external link opens in a new tab.
+*/ -}}
+{{- $external := or (strings.HasPrefix .Destination "http://") (strings.HasPrefix .Destination "https://") -}}
+<a href="{{ .Destination | safeURL }}"
+  {{- with .Title }} title="{{ . }}"{{ end }}
+  {{- if $external }} target="_blank" rel="noopener"{{ end }}>
+  {{- .Text -}}
+</a>
+{{- /**/ -}}

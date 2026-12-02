@@ -1,0 +1,39 @@
+{{- /*
+    Site override. It replaces the extend_footer.html of PaperMod-academic-patch.
+    It opens and closes the menu on narrow screens. header.html has the button.
+    The footer is cached. Do not put page-specific code here.
+*/ -}}
+<noscript>
+    <style>
+        /* Without JavaScript the menu button does nothing. Show the menu at all widths. */
+        @media screen and (max-width: 860px) {
+            .header-nav { flex-wrap: wrap; }
+            .menu-trigger { display: none; }
+            .menu { display: flex; position: static; flex-direction: row; flex-wrap: wrap; border: 0; box-shadow: none; margin: 0; }
+        }
+    </style>
+</noscript>
+<script>
+    (function () {
+        const trigger = document.getElementById("menu-trigger");
+        const menu = document.getElementById("menu");
+        if (!trigger || !menu) return;
+        function setOpen(open) {
+            menu.classList.toggle("show", open);
+            trigger.classList.toggle("open", open);
+            trigger.setAttribute("aria-expanded", open ? "true" : "false");
+        }
+        trigger.addEventListener("click", function () {
+            setOpen(!menu.classList.contains("show"));
+        });
+        document.addEventListener("keydown", function (event) {
+            if (event.key !== "Escape" || !menu.classList.contains("show")) return;
+            const focusInMenu = menu.contains(document.activeElement);
+            setOpen(false);
+            if (focusInMenu) trigger.focus();
+        });
+        document.addEventListener("click", function (event) {
+            if (!menu.contains(event.target) && !trigger.contains(event.target)) setOpen(false);
+        });
+    })();
+</script>

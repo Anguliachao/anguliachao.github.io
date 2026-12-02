@@ -1,0 +1,28 @@
+/* Comment area below a blog post (layouts/_partials/comments.html). */
+.comments {
+    margin-top: var(--content-gap);
+    padding-top: var(--gap);
+    border-top: 1px solid var(--border);
+}
+
+.comments-title {
+    margin-bottom: 16px;
+    font-size: 24px;
+    color: var(--primary);
+}
+
+.comments-fallback {
+    margin-top: 12px;
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--secondary);
+}
+
+.comments-fallback a {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.comments-fallback a:hover {
+    color: var(--primary);
+}

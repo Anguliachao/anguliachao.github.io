@@ -1,0 +1,46 @@
+{{- define "main" }}
+{{- /* Project detail page: title, summary, link buttons, optional embedded demo, body text. */}}
+<article class="post-single project-single">
+  <header class="post-header">
+    <h1 class="post-title">{{ .Title }}</h1>
+    {{- with .RawSummary }}
+    <div class="post-description">{{ . | markdownify }}</div>
+    {{- end }}
+    {{- with .Params.links }}
+    <ul class="project-links">
+      {{- range . }}
+      {{- if and .url .label }}
+      {{- $external := or (hasPrefix .url "http://") (hasPrefix .url "https://") (hasPrefix .url "//") }}
+      <li>
+        {{- if $external }}
+        <a class="project-button" href="{{ .url }}" target="_blank" rel="noopener">{{ .label }}</a>
+        {{- else }}
+        <a class="project-button" href="{{ strings.TrimPrefix "/" .url | relURL }}">{{ .label }}</a>
+        {{- end }}
+      </li>
+      {{- end }}
+      {{- end }}
+    </ul>
+    {{- end }}
+  </header>
+
+  {{- with .Params.embed }}
+  <div class="project-embed">
+    <div class="project-embed-frame">
+      <iframe src="{{ . }}" title="{{ printf "Demo: %s" $.Title }}" loading="lazy" allowfullscreen></iframe>
+    </div>
+    <p class="project-embed-caption"><a href="{{ . }}" target="_blank" rel="noopener">Open in a new tab</a></p>
+  </div>
+  {{- end }}
+
+  {{- with .Content }}
+  <div class="post-content md-content">
+    {{ . }}
+  </div>
+  {{- end }}
+
+  <footer class="post-footer">
+    <a class="project-back" href="{{ .Parent.RelPermalink }}">&larr; All projects</a>
+  </footer>
+</article>
+{{- end }}

@@ -1,0 +1,81 @@
+{{- /*
+  Comment area for blog posts (giscus, backed by GitHub Discussions).
+  The theme calls this partial from single.html when the `comments` parameter is true.
+  This partial renders nothing unless the page is a blog post and the four required
+  values in `params.giscus` (repo, repoId, category, categoryId) are all set.
+  The comment theme follows the `data-theme` attribute of the <html> element.
+*/ -}}
+{{- $g := site.Params.giscus | default dict -}}
+{{- if and (eq .Section "blog") (eq .Kind "page") $g.repo $g.repoId $g.category $g.categoryId -}}
+{{- $attrs := dict
+  "data-repo" $g.repo
+  "data-repo-id" $g.repoId
+  "data-category" $g.category
+  "data-category-id" $g.categoryId
+  "data-mapping" (string ($g.mapping | default "pathname"))
+  "data-strict" (string ($g.strict | default "0"))
+  "data-reactions-enabled" (string ($g.reactionsEnabled | default "1"))
+  "data-emit-metadata" (string ($g.emitMetadata | default "0"))
+  "data-input-position" (string ($g.inputPosition | default "bottom"))
+  "data-lang" (string ($g.lang | default "en"))
+  "data-loading" "lazy"
+-}}
+{{- $cfg := dict
+  "attrs" $attrs
+  "lightTheme" (string ($g.lightTheme | default "light"))
+  "darkTheme" (string ($g.darkTheme | default "dark"))
+-}}
+{{- $discussions := $g.discussionsUrl | default (printf "https://github.com/%s/discussions" $g.repo) -}}
+<section class="comments" id="comments">
+  <h2 class="comments-title">Comments</h2>
+  <div class="giscus"></div>
+  <noscript><p class="comments-fallback">Enable JavaScript to see the comments.</p></noscript>
+  <p class="comments-fallback">Comments do not load? Leave a note in <a href="{{ $discussions }}" target="_blank" rel="noopener noreferrer">GitHub Discussions</a>
+    {{- with $g.contactEmail }} or send an email to <a href="mailto:{{ . }}">{{ . }}</a>{{ end }}.</p>
+  <script>
+    (function () {
+      var cfg = {{ $cfg | jsonify | safeJS }};
+      var origin = "https://giscus.app";
+      var root = document.documentElement;
+      var section = document.getElementById("comments");
+
+      // Map the site theme to the comment theme.
+      function currentTheme() {
+        var mode = root.dataset.theme;
+        if (mode !== "dark" && mode !== "light") {
+          mode = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        return mode === "dark" ? cfg.darkTheme : cfg.lightTheme;
+      }
+
+      // Send the current theme to the comment iframe, if the iframe is there.
+      function sendTheme() {
+        var frame = document.querySelector("iframe.giscus-frame");
+        if (!frame || !frame.contentWindow) { return; }
+        frame.contentWindow.postMessage({ giscus: { setConfig: { theme: currentTheme() } } }, origin);
+      }
+
+      var loader = document.createElement("script");
+      loader.src = "https://giscus.app/client.js";
+      Object.keys(cfg.attrs).forEach(function (name) {
+        loader.setAttribute(name, cfg.attrs[name]);
+      });
+      loader.setAttribute("data-theme", currentTheme());
+      loader.crossOrigin = "anonymous";
+      loader.async = true;
+      section.appendChild(loader);
+
+      // The theme toggle changes the data-theme attribute and sends no event.
+      new MutationObserver(sendTheme).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
+
+      // The iframe loads lazily. Send the theme again when its first message arrives.
+      function onFirstMessage(event) {
+        if (event.origin !== origin) { return; }
+        window.removeEventListener("message", onFirstMessage);
+        sendTheme();
+      }
+      window.addEventListener("message", onFirstMessage);
+    })();
+  </script>
+</section>
+{{- end -}}

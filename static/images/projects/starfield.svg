@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-label="Starfield demo placeholder">
+  <defs>
+    <radialGradient id="sky" cx="50%" cy="50%" r="75%">
+      <stop offset="0" stop-color="#1b2a4a"/>
+      <stop offset="1" stop-color="#070b16"/>
+    </radialGradient>
+  </defs>
+  <rect width="640" height="360" fill="url(#sky)"/>
+  <g stroke="#dbe6ff" stroke-linecap="round" opacity="0.85">
+    <path stroke-width="2" d="M250 150 L196 108"/>
+    <path stroke-width="2" d="M392 148 L452 96"/>
+    <path stroke-width="2" d="M258 222 L190 268"/>
+    <path stroke-width="2" d="M388 226 L470 282"/>
+    <path stroke-width="3" d="M150 180 L60 180"/>
+    <path stroke-width="3" d="M490 180 L584 180"/>
+    <path stroke-width="1.5" d="M320 120 L320 60"/>
+    <path stroke-width="1.5" d="M320 244 L320 312"/>
+  </g>
+  <g fill="#ffffff">
+    <circle cx="96" cy="64" r="2"/>
+    <circle cx="540" cy="52" r="2.5"/>
+    <circle cx="590" cy="300" r="1.5"/>
+    <circle cx="70" cy="296" r="2.5"/>
+    <circle cx="150" cy="118" r="1.5"/>
+    <circle cx="500" cy="250" r="1.5"/>
+    <circle cx="232" cy="60" r="1.5"/>
+    <circle cx="416" cy="318" r="2"/>
+    <circle cx="298" cy="170" r="1"/>
+    <circle cx="344" cy="194" r="1"/>
+    <circle cx="330" cy="166" r="1"/>
+  </g>
+  <text x="320" y="190" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="30" font-weight="700" fill="#ffffff">Starfield</text>
+</svg>

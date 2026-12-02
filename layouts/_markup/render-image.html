@@ -1,0 +1,32 @@
+{{- /*
+    Site override of the PaperMod image render hook.
+    Addition: an image that is alone in its paragraph and has a title becomes a figure with a visible caption.
+    This needs markup.goldmark.parser.wrapStandAloneImageWithinParagraph = false in config.yml.
+*/ -}}
+{{- $u := urls.Parse .Destination -}}
+{{- $src := $u.String -}}
+{{- if not $u.IsAbs -}}
+  {{- $path := strings.TrimPrefix "./" $u.Path }}
+  {{- with or (.PageInner.Resources.Get $path) (resources.Get $path) -}}
+    {{- $src = .RelPermalink -}}
+    {{- with $u.RawQuery -}}
+      {{- $src = printf "%s?%s" $src . -}}
+    {{- end -}}
+    {{- with $u.Fragment -}}
+      {{- $src = printf "%s#%s" $src . -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- $caption := and .IsBlock .Title -}}
+{{- $title := cond $caption "" (.Title | transform.HTMLEscape) -}}
+{{- $attributes := merge .Attributes (dict "alt" .PlainText "src" $src "title" $title "loading" "lazy") -}}
+{{- if .IsBlock }}<figure class="align-center">{{ end -}}
+<img
+  {{- range $k, $v := $attributes -}}
+    {{- if $v -}}
+      {{- printf " %s=%q" $k $v | safeHTMLAttr -}}
+    {{- end -}}
+  {{- end -}}>
+{{- if $caption }}<figcaption>{{ .Title | markdownify }}</figcaption>{{ end -}}
+{{- if .IsBlock }}</figure>{{ end -}}
+{{- /**/ -}}

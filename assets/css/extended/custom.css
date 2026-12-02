@@ -1,0 +1,91 @@
+/*
+ * This file replaces custom.css of PaperMod-academic-patch (same file name).
+ * Reason: the patch file is for an old PaperMod header, and it makes all pages wide.
+ * Contents: page widths and the menu for narrow screens.
+ */
+
+/* ---------- Page widths ---------- */
+/* Default width is PaperMod's --main-width (720px). Blog pages use it. */
+/* The home page, the publication list, the news list, and the project list are wide. */
+.main:has(.academic-home),
+.main:has(.publications-page),
+.main:has(.news-page),
+.main:has(.project-grid) {
+    max-width: calc(900px + var(--gap) * 2);
+}
+
+.footer {
+    max-width: calc(var(--nav-width) + var(--gap) * 2);
+}
+
+/* ---------- Menu ---------- */
+.menu-trigger {
+    display: none;
+}
+
+.menu a {
+    color: var(--primary);
+}
+
+@media screen and (max-width: 860px) {
+    .header-nav {
+        position: relative;
+        flex-wrap: nowrap;
+        align-items: center;
+    }
+
+    .menu-trigger {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        margin-right: -10px;
+        color: var(--primary);
+        border-radius: var(--radius);
+    }
+
+    .menu-trigger:focus-visible {
+        outline: 2px solid var(--primary);
+    }
+
+    .menu-trigger .icon-close,
+    .menu-trigger.open .icon-open {
+        display: none;
+    }
+
+    .menu-trigger.open .icon-close {
+        display: block;
+    }
+
+    .menu {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        z-index: 20;
+        flex-direction: column;
+        margin: 0 var(--gap);
+        padding: 6px 0;
+        overflow: visible;
+        white-space: normal;
+        line-height: 1.4;
+        background: var(--theme);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+    }
+
+    .menu.show {
+        display: flex;
+    }
+
+    .menu li + li {
+        margin-inline-start: 0;
+    }
+
+    .menu a {
+        padding: 12px 18px;
+    }
+}

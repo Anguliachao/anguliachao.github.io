@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-label="Externally hosted demo placeholder">
+  <rect width="640" height="360" fill="#e9eef2"/>
+  <rect x="110" y="60" width="420" height="240" rx="12" fill="#ffffff" stroke="#3d5a73" stroke-width="4"/>
+  <path d="M110 104 H530" stroke="#3d5a73" stroke-width="4"/>
+  <circle cx="136" cy="82" r="7" fill="#d9705f"/>
+  <circle cx="160" cy="82" r="7" fill="#e0b24c"/>
+  <circle cx="184" cy="82" r="7" fill="#6aa878"/>
+  <rect x="140" y="128" width="360" height="144" rx="6" fill="#cfe0ea" stroke="#3d5a73" stroke-width="2" stroke-dasharray="8 6"/>
+  <path d="M140 232 L230 180 L300 216 L380 160 L500 220" fill="none" stroke="#3d5a73" stroke-width="3" stroke-linejoin="round"/>
+  <text x="320" y="258" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="20" font-weight="700" fill="#22384a">External demo</text>
+</svg>

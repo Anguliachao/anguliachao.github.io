@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 210" role="img" aria-label="Placeholder figure for paper one">
+  <rect width="280" height="210" fill="#e8eef5"/>
+  <polyline points="30,160 80,120 130,135 180,80 250,50" fill="none" stroke="#3498db" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="30" y1="175" x2="250" y2="175" stroke="#5c6b7a" stroke-width="3"/>
+  <line x1="30" y1="35" x2="30" y2="175" stroke="#5c6b7a" stroke-width="3"/>
+</svg>
