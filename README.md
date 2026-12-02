@@ -53,7 +53,7 @@ Do these steps one time on each computer.
    `git config user.name "Anguliachao"`
    `git config user.email "Anguliachao@users.noreply.github.com"`
 10. Run `git config user.email` and `git remote -v`. Make sure that both show the account Anguliachao.
-11. Run `scripts/verify.sh`. Make sure that the last line is `SUMMARY  8 passed, 0 failed`.
+11. Run `scripts/verify.sh`. Make sure that the last line is `SUMMARY  9 passed, 0 failed`.
 
 `scripts/verify.sh` needs `hugo`, `bash`, and `python3`. It does not need a network connection.
 If a check fails on a new clone, first compare the Hugo version with step 2.
@@ -262,11 +262,30 @@ The footer has a "Site stats" link. It opens the public Umami share page.
 2. Put the URL in `params.footer.text` in `config.yml`.
 3. To remove the link, delete `params.footer.text`.
 
+### Statistics board on the home page
+
+The end of the home page shows a board with three panels: trend, top pages, and map.
+The browser reads the data from the Umami share page API. The board uses the same share URL as the footer link.
+
+- The values are in `params.statsBoard` in `config.yml`.
+- If Umami gives no data, the board does not show. The other parts of the home page do not change.
+
+To change the share URL:
+
+1. Open the website settings in Umami Cloud. Turn on "Share URL". Copy the URL.
+2. Put the last part of the URL in `params.statsBoard.shareId`.
+3. Put the full URL in `params.statsBoard.shareUrl` and in `params.footer.text`.
+4. Open the share URL in a browser. Look at the address after the redirect, for example `https://cloud.umami.is/analytics/us/share/...`.
+5. If the part before `/share/` is different from `params.statsBoard.apiBase` without `/api`, change `apiBase`.
+
+To turn the board off, set `params.statsBoard.shareId` to `""`.
+Check 9 of `scripts/verify.sh` then fails, because it looks for the board. Change that check in the same change.
+
 ## Verify
 
 1. Run `scripts/verify.sh`.
 2. Make sure that each line starts with `PASS`.
-3. Make sure that the last line is `SUMMARY  8 passed, 0 failed`.
+3. Make sure that the last line is `SUMMARY  9 passed, 0 failed`.
 
 The script builds the site into `public/` and checks the result. It does not use the network.
 If a line starts with `FAIL`, correct the problem before you publish.

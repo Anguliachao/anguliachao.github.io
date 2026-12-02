@@ -17,6 +17,7 @@ If you change the architecture, a theme override, a custom parameter, or the con
   - Umami (`cloud.umami.is`) loads the analytics script.
   - jsDelivr (`cdn.jsdelivr.net`) supplies the KaTeX stylesheet for pages with math.
   - Shields.io (`img.shields.io`) supplies the star badge of a publication. The patch adds the badge if `code` is a github.com URL.
+  - The statistics board on the home page reads data from the Umami share API (`cloud.umami.is/analytics/us/api`).
   - A project page with `embed` loads that URL in an iframe. The placeholder project loads OpenStreetMap.
 - Pages CMS (`app.pagescms.org`) is an editor. It reads `.pages.yml` and commits content to `main`.
 - The site has no backend, no database, and no Node build chain.
@@ -45,6 +46,8 @@ The patch uses the old name `layouts/partials`. Hugo treats the two names as the
 | `layouts/_partials/header.html` | Overrides `header.html` of the patch and of PaperMod. Copy of the PaperMod file plus a menu button. A menu item is also active on the pages below its URL. | The patch header is for an old PaperMod. It breaks the theme toggle and the menu style. |
 | `layouts/_partials/footer.html` | Overrides `footer.html` of the patch and of PaperMod. Copy of the PaperMod file plus the build date and a credit for the patch. | The patch footer is for an old PaperMod. It breaks the theme toggle and the scroll-to-top button. PaperMod caches the footer, thus the footer shows the build date and not a page date. |
 | `layouts/_partials/extend_footer.html` | Overrides `extend_footer.html` of the patch. | It has the script that opens and closes the menu on narrow screens. |
+| `layouts/_partials/stats_board.html` | New. `footer.html` calls it on the home page only. | Markup of the statistics board. The home page template is in the patch, thus the board attaches to the footer partial. |
+| `assets/js/stats-board.js` | New. | It reads the Umami share API, draws the three panels as SVG, and keeps the board hidden if a request fails. |
 | `layouts/_partials/extend_head.html` | Overrides the empty PaperMod hook. | It loads the KaTeX stylesheet on pages with math. It calls `analytics.html`. |
 | `layouts/_partials/comments.html` | Overrides the empty PaperMod partial. | It loads giscus with an inline script. A `MutationObserver` keeps the comment theme the same as the site theme. |
 | `layouts/_partials/analytics.html` | New. | It calls one partial for each key in `params.analytics`, only in a production build. |
@@ -59,6 +62,7 @@ The patch uses the old name `layouts/partials`. Hugo treats the two names as the
 | `assets/css/extended/site.css` | New. | `[data-theme="dark"]` rules, because the patch uses the old `.dark` class. Plain background for the home page, the publication list, and the news list. |
 | `assets/css/extended/blog.css` | New. | Scroll boxes for wide equations and wide tables. White background for SVG images in dark mode. |
 | `assets/css/extended/comments.css` | New. | Style of the comment area. |
+| `assets/css/extended/stats-board.css` | New. | Style of the statistics board. |
 | `assets/css/extended/projects.css` | New. | Card grid, link buttons, and the iframe box. |
 
 The site does not override `index_profile_academic.html` of the patch (see section 9).
@@ -146,6 +150,10 @@ All custom parameters are in `config.yml`.
 | `params.socialIcons` | List of `name`, `title`, and `url`. The home page shows the icons. |
 | `params.mainSections` | `[blog]`. The archive and the post navigation use only this section. |
 | `params.footer.text` | Markdown text in the footer. It contains the "Site stats" link to the public Umami share page. To remove the link, delete the value. |
+| `params.statsBoard.shareId` | The last part of the Umami share URL. If it is empty, the board is not rendered. |
+| `params.statsBoard.apiBase` | Base URL of the Umami share API. The share URL redirects to a region path (`/analytics/us/`). Use that path. |
+| `params.statsBoard.shareUrl` | Target of the "Full statistics" link in the board. |
+| `params.statsBoard.timezone` | `Asia/Singapore`. A day in the board starts at 00:00 in this time zone. |
 | `params.comments` | Main switch for comments. A post can set `comments: false`. |
 | `params.giscus` | giscus values (see section 5). |
 | `params.analytics` | One key for each analytics provider (see section 5). |
@@ -194,6 +202,35 @@ All custom parameters are in `config.yml`.
 - `extend_head.html` adds the stylesheet from jsDelivr only if the page has the `hasMath` flag.
 - The version and the integrity hash are in `extend_head.html` (see section 9).
 
+### Statistics board
+
+- The board is at the end of the home page. It has three panels: trend, top pages, and map.
+- The browser reads the data. The build does not contact Umami.
+- The requests, in sequence:
+  1. `GET <apiBase>/share/<shareId>` gives `websiteId` and a temporary `token`.
+  2. `GET <apiBase>/websites/<websiteId>/stats`, `/pageviews`, and `/metrics` give the data.
+     Each request has the headers `x-umami-share-token: <token>` and `x-umami-share-context: 1`.
+- The script keeps the results in `sessionStorage` for 10 minutes.
+- The board has the `hidden` attribute at the start. The script shows the board after the first successful request.
+- The script starts the requests when the visitor scrolls near the end of the page.
+- If a request of the first load fails or takes more than 8 seconds, the board stays hidden. The other parts of the home page do not change.
+- If a later change of the period fails, the board keeps the last data and shows a short message.
+- The previous period is the same number of full days before the start of the period. If these two requests fail, the board shows no comparison.
+- The numbers in the top pages panel and in the map are visitors. The trend panel shows page views.
+- The day arithmetic is correct for a time zone with a fixed offset, such as `Asia/Singapore`.
+- The Map panel loads `static/data/world-map.json` when a visitor opens it for the first time.
+- The trend panel shows a bar for each day and a trend line. For 30 and 90 days the line is the mean of the last 7 days.
+- The trend line shows only if 3 or more days of the selected period have page views. The days do not have to be consecutive.
+  With fewer days, the board hides the line, its legend item, and its tooltip line. The bars and the axes stay.
+- The top pages panel shows page titles, not paths. The partial writes a path-to-title table of all pages into the home page.
+  A path that is not a page of the site shows as a path.
+- The map is a dot grid of the land. It has no borders. One circle shows the visitors of one country or region.
+- The 8 largest countries each get a colour (`--stats-c0` to `--stats-c7` in `stats-board.css`). The other countries are grey.
+  The circle, the text label beside the circle, and the bar in the list use the same colour. `US` is always blue and `SG` is always violet.
+- `scripts/build_world_map.py` makes `world-map.json` from Natural Earth data (public domain). Run it only to make the file again.
+- Country names come from `Intl.DisplayNames` of the browser. If there is no name, the board shows the code.
+- To turn the board off, set `params.statsBoard.shareId` to an empty value. Check 9 of `scripts/verify.sh` then fails. Change the check in the same change.
+
 ## 6. Deployment
 
 `.github/workflows/deploy.yml` runs on a push to `main` and on a manual start (`workflow_dispatch`).
@@ -230,6 +267,7 @@ Version pins:
 | Menu breakpoint for narrow screens | `assets/css/extended/custom.css`, `@media screen and (max-width: 860px)` |
 | Blog post details (equations, tables, SVG images) | `assets/css/extended/blog.css` |
 | Comment area | `assets/css/extended/comments.css` |
+| Statistics board | `assets/css/extended/stats-board.css`. `--stats-series` is the colour of the bars and the map circles. |
 | Project cards, buttons, and iframe box | `assets/css/extended/projects.css`. The grid changes at 600 px. |
 | Home page, publication list, news list | Styles are in the patch (`academic_home.css`, `publications.css`, `publication_item.css`, `news.css`). Add overrides to `site.css`. The patch files load after `site.css`, thus an override needs a more specific selector (for example, a `.main` prefix). |
 
@@ -256,6 +294,7 @@ The exit code is not 0 if a check fails.
 | 6 | Analytics | The Umami script is in the production build and not in a development build. |
 | 7 | Leftovers | No HTML file contains template placeholders or Hugo error text. |
 | 8 | Math | Hugo rendered math in one or more blog posts. Only pages with math load the KaTeX stylesheet. |
+| 9 | Stats board | The board markup is on the home page only. The home page loads the board script. A build with an empty `shareId` has no board. `static/data/world-map.json` has a correct structure. |
 
 `scripts/check_links.py` does not check external links.
 Check 4 and check 6 fail if you turn giscus or Umami off in `config.yml`. Update the check in the same change.
@@ -276,6 +315,8 @@ To add a check:
   Use the patch only as a submodule.
 - Pages CMS edits the body of a post in a rich-text editor. The editor can change math, footnotes, or code block options.
   After the first edit of a post with math in Pages CMS, examine the commit diff.
+- The statistics board uses the API of the Umami share page. This API has no public documentation.
+  If Umami changes it, the board stays hidden. Then compare the requests of the share page with `assets/js/stats-board.js`.
 - `layouts/_partials/header.html` and `footer.html` are copies of PaperMod files with small additions.
   After an update of the PaperMod submodule, compare them with the new PaperMod files.
 - The blog list shows pagination links only if there are more posts than `pagination.pagerSize` (10).
@@ -295,3 +336,8 @@ The decisions of the initial build are in `docs/PLAN.md`.
 
 | Date | Decision | Reason |
 |---|---|---|
+| 2026-12-03 | Draw the trend line only if 3 or more days of the selected period have page views. | With 1 or 2 days of data, the line lies on the baseline and looks like an error. The owner confirmed this rule. |
+| 2026-12-02 | Read the statistics in the browser from the Umami share API. | The free Umami plan has no API key. The share page cannot go into an iframe (`X-Frame-Options: SAMEORIGIN`). The share API permits cross-origin requests. Risk: the API is not documented. |
+| 2026-12-02 | Call the statistics board from `footer.html`, on the home page only. | The home page template is in the patch. The patch has no license file, thus a copy in this repository is not safe. |
+| 2026-12-02 | Draw the map as a dot grid of the land with one circle for each country or region. Do not draw borders. | The owner selected this design. The land grid comes from `ne_110m_land`. The positions come from the label point columns of `ne_10m_admin_0_countries`. The script does not use country shapes. |
+| 2026-12-02 | Use the fixed time zone `Asia/Singapore` for the days in the board. | The owner selected this. All visitors then see the same numbers for one day. |

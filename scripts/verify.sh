@@ -68,6 +68,8 @@ params:
     repoId: ""
     category: ""
     categoryId: ""
+  statsBoard:
+    shareId: ""
 EOF
   if ! HUGO_ENVIRONMENT=production hugo --config "config.yml,$TMP/no-giscus.yml" \
        --destination "$TMP/no-giscus" >"$TMP/no-giscus.log" 2>&1; then
@@ -140,6 +142,54 @@ check_math() {
   fi
 }
 
+check_stats_board() {
+  # The board is on the home page only. With an empty shareId (the build of check 5) it is not rendered.
+  local mark='id="?stats-board"?' others off map script
+  others="$(grep -rlE --include='*.html' "$mark" public | grep -v '^public/index.html$' | tr '\n' ' ')"
+  off="$(grep -rlE --include='*.html' "$mark" "$TMP/no-giscus" 2>/dev/null | wc -l | tr -d ' ')"
+  map="$(python3 - public/data/world-map.json <<'PY'
+import json, os, sys
+path = sys.argv[1]
+try:
+    data = json.load(open(path, encoding="utf-8"))
+    rows = data["rows"]
+    dots = sum(row.count("1") for row in rows)
+    missing = [code for code in ("CN", "US", "SG", "HK") if code not in data["points"]]
+    numbers = all(isinstance(data[key], (int, float)) for key in ("step", "lonMin", "latMax"))
+    points = all(isinstance(p, list) and len(p) == 2 and all(isinstance(v, (int, float)) for v in p)
+                 for p in data["points"].values())
+    if not numbers or not points:
+        print("step, lonMin, latMax, or a position is not a number")
+    elif len(set(len(row) for row in rows)) != 1 or len(rows[0]) * data["step"] != 360:
+        print("rows do not have the same length or do not cover 360 degrees")
+    elif not 500 <= dots <= 5000:
+        print(f"land dots={dots}")
+    elif missing:
+        print("no position for " + ",".join(missing))
+    elif os.path.getsize(path) > 60000:
+        print("file is larger than 60 kB")
+    else:
+        print("ok")
+except Exception as error:
+    print(f"world-map.json: {error}")
+PY
+)"
+  script="$(grep -oE 'src="?/js/stats-board[^" >]*' public/index.html | head -1 | sed -E 's/^src="?//')"
+  if ! grep -qE "$mark" public/index.html; then
+    fail "9 stats board: not on the home page"
+  elif [ -z "$script" ] || [ ! -s "public$script" ]; then
+    fail "9 stats board: the home page does not load the board script"
+  elif [ -n "$others" ]; then
+    fail "9 stats board: also on $others"
+  elif [ ! -d "$TMP/no-giscus" ] || [ "$off" -ne 0 ]; then
+    fail "9 stats board: rendered with an empty shareId ($off pages)"
+  elif [ "$map" != "ok" ]; then
+    fail "9 stats board: $map"
+  else
+    pass "9 stats board: on the home page only, off with an empty shareId, map data valid"
+  fi
+}
+
 check_build
 check_pages
 check_links
@@ -148,6 +198,7 @@ check_giscus_empty
 check_analytics
 check_leftovers
 check_math
+check_stats_board
 
 echo "----"
 echo "SUMMARY  $PASSED passed, $FAILED failed"

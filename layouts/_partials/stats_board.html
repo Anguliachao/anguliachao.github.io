@@ -1,0 +1,72 @@
+{{- /*
+    Statistics board for the home page. footer.html calls this partial on the home page only.
+    The browser reads live data from the Umami share API (params.statsBoard in config.yml).
+    The board stays hidden until the first data request is successful.
+    If params.statsBoard.shareId is empty, this partial renders nothing.
+*/ -}}
+{{- $cfg := site.Params.statsBoard -}}
+{{- if and $cfg $cfg.shareId $cfg.apiBase -}}
+{{- $js := resources.Get "js/stats-board.js" | minify | fingerprint -}}
+<section id="stats-board" class="stats-board" aria-labelledby="stats-board-title" hidden
+    data-api-base="{{ $cfg.apiBase }}"
+    data-share-id="{{ $cfg.shareId }}"
+    data-timezone="{{ $cfg.timezone | default "UTC" }}"
+    data-map-url="{{ "data/world-map.json" | relURL }}">
+    <div class="stats-board-head">
+        <h2 id="stats-board-title">Site Statistics</h2>
+        <div class="stats-board-periods" role="group" aria-label="Period">
+            <button type="button" data-days="7" aria-pressed="false">7d</button>
+            <button type="button" data-days="30" aria-pressed="true">30d</button>
+            <button type="button" data-days="90" aria-pressed="false">90d</button>
+        </div>
+    </div>
+    <div class="stats-board-card">
+        <div class="stats-board-tabs" role="tablist" aria-label="Statistics view">
+            <button type="button" role="tab" id="stats-tab-trend" aria-controls="stats-panel-trend" aria-selected="true">Trend</button>
+            <button type="button" role="tab" id="stats-tab-pages" aria-controls="stats-panel-pages" aria-selected="false" tabindex="-1">Top pages</button>
+            <button type="button" role="tab" id="stats-tab-map" aria-controls="stats-panel-map" aria-selected="false" tabindex="-1">Map</button>
+        </div>
+        <div class="stats-board-body">
+            <div role="tabpanel" id="stats-panel-trend" aria-labelledby="stats-tab-trend" tabindex="0">
+                <div class="stats-tiles"></div>
+                <div class="stats-legend" aria-hidden="true">
+                    <span><i class="stats-key-bar"></i>Views per day</span>
+                    <span class="stats-key-trend-item"><i class="stats-key-trend"></i><span class="stats-key-trend-text">7-day average</span></span>
+                    <span class="stats-key-previous"><i class="stats-key-line"></i>Previous period</span>
+                </div>
+                <div class="stats-chart"></div>
+                <table class="stats-sr-only">
+                    <caption>Page views for each day</caption>
+                    <thead><tr><th scope="col">Date</th><th scope="col">This period</th><th scope="col">Previous period</th></tr></thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+            <div role="tabpanel" id="stats-panel-pages" aria-labelledby="stats-tab-pages" tabindex="0" hidden>
+                <ol class="stats-rank"></ol>
+            </div>
+            <div role="tabpanel" id="stats-panel-map" aria-labelledby="stats-tab-map" tabindex="0" hidden>
+                <div class="stats-map"></div>
+                <ol class="stats-rank"></ol>
+            </div>
+            <p class="stats-empty" hidden>No visits in this period.</p>
+            <p class="stats-error" role="status" hidden>Could not load this period. The board shows the last data.</p>
+            <div class="stats-tooltip" aria-hidden="true" hidden></div>
+        </div>
+        <p class="stats-board-foot">
+            <span class="stats-board-note">Times use the {{ $cfg.timezone | default "UTC" }} time zone.</span>
+            {{- with $cfg.shareUrl }}
+            <a href="{{ . }}" target="_blank" rel="noopener">Full statistics</a>
+            {{- end }}
+        </p>
+    </div>
+</section>
+{{- /* Page titles for the top pages panel: path -> title. */ -}}
+{{- $titles := dict -}}
+{{- range site.Pages -}}
+    {{- if and .RelPermalink .Title -}}
+        {{- $titles = merge $titles (dict .RelPermalink (cond .IsHome "Home" (cond (eq .Kind "term") (printf "Tag: %s" .Title) .Title))) -}}
+    {{- end -}}
+{{- end }}
+<script type="application/json" id="stats-board-titles">{{ $titles | jsonify | safeJS }}</script>
+<script defer src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}"></script>
+{{- end -}}

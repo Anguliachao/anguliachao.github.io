@@ -1,0 +1,502 @@
+/*
+ * Statistics board on the home page (layouts/_partials/stats_board.html).
+ * Text uses the PaperMod text colours. Only the marks use the series colour.
+ */
+.stats-board {
+    --stats-series: #257de0;
+    --stats-trend: #f47230;
+    /* One colour for each of the 8 largest countries on the map. */
+    --stats-c0: #257de0;
+    --stats-c1: #f47230;
+    --stats-c2: #00b894;
+    --stats-c3: #f2a600;
+    --stats-c4: #ee7fac;
+    --stats-c5: #008a17;
+    --stats-c6: #6a4ce2;
+    --stats-c7: #ec4647;
+    max-width: calc(900px + var(--gap) * 2);
+    margin: 0 auto;
+    padding: 0 var(--gap) var(--gap);
+}
+
+[data-theme="dark"] .stats-board {
+    --stats-series: #338ced;
+    --stats-trend: #e76624;
+    --stats-c0: #338ced;
+    --stats-c1: #e76624;
+    --stats-c2: #00a888;
+    --stats-c3: #d28e05;
+    --stats-c4: #e24d8b;
+    --stats-c5: #0aac23;
+    --stats-c6: #9887ef;
+    --stats-c7: #eb6263;
+}
+
+.stats-board[hidden],
+.stats-board [hidden] {
+    display: none !important;
+}
+
+.stats-board[aria-busy="true"] .stats-board-body {
+    opacity: 0.55;
+}
+
+/* ---------- Head: title and period buttons ---------- */
+.stats-board-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 0.8rem;
+    border-bottom: 2px solid var(--primary);
+}
+
+.stats-board-head h2 {
+    font-size: 1.2rem;
+    font-weight: 600;
+    padding-bottom: 0.3rem;
+}
+
+.stats-board-periods {
+    display: flex;
+    margin-bottom: 8px;
+    border: 1px solid var(--secondary);
+    border-radius: 8px;
+    overflow: hidden;
+    background: var(--theme);
+}
+
+/* The group clips an outer outline. Draw the focus ring inside the button. */
+.stats-board .stats-board-periods button:focus-visible {
+    outline: 2px solid var(--stats-series);
+    outline-offset: -2px;
+    box-shadow: inset 0 0 0 4px var(--theme);
+}
+
+.stats-board-periods button {
+    min-width: 48px;
+    padding: 5px 12px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    line-height: 1.5;
+    color: var(--primary);
+    cursor: pointer;
+    border-left: 1px solid var(--secondary);
+}
+
+.stats-board-periods button:first-child {
+    border-left: 0;
+    border-radius: 7px 0 0 7px;
+}
+
+.stats-board-periods button:last-child {
+    border-radius: 0 7px 7px 0;
+}
+
+.stats-board-periods button:hover {
+    background: color-mix(in srgb, var(--primary) 12%, var(--theme));
+}
+
+.stats-board-periods button[aria-pressed="true"] {
+    color: var(--theme);
+    font-weight: 600;
+    background: var(--primary);
+}
+
+/* ---------- Card and tabs ---------- */
+.stats-board-card {
+    padding: 14px 16px 10px;
+    background: var(--theme);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+}
+
+.stats-board-tabs {
+    display: inline-flex;
+    gap: 2px;
+    padding: 3px;
+    background: var(--code-bg);
+    border-radius: 8px;
+}
+
+.stats-board-tabs button {
+    min-height: 34px;
+    padding: 4px 14px;
+    font-size: 0.8rem;
+    color: var(--secondary);
+    border-radius: 6px;
+}
+
+.stats-board-tabs button[aria-selected="true"] {
+    color: var(--primary);
+    font-weight: 600;
+    background: var(--theme);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+}
+
+.stats-board-tabs button {
+    cursor: pointer;
+}
+
+.stats-board-tabs button:hover {
+    color: var(--primary);
+}
+
+.stats-board button:focus-visible,
+.stats-board a:focus-visible,
+.stats-board [role="tabpanel"]:focus-visible {
+    outline: 2px solid var(--stats-series);
+    outline-offset: 2px;
+}
+
+.stats-board-body {
+    position: relative;
+    min-height: 300px;
+    margin-top: 14px;
+    transition: opacity 0.15s;
+}
+
+/* ---------- Trend ---------- */
+.stats-tiles {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+}
+
+.stats-tile {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.stats-tile-label,
+.stats-tile-delta {
+    font-size: 0.75rem;
+    color: var(--secondary);
+}
+
+.stats-tile-value {
+    font-size: 1.6rem;
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--primary);
+    font-variant-numeric: tabular-nums;
+}
+
+.stats-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 16px;
+    margin: 12px 0 2px;
+    font-size: 0.72rem;
+    color: var(--secondary);
+}
+
+.stats-legend span {
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.stats-key-bar {
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    background: var(--stats-series);
+}
+
+.stats-key-trend {
+    width: 16px;
+    height: 2px;
+    background: var(--stats-trend);
+}
+
+.stats-key-line {
+    width: 16px;
+    height: 2px;
+    background: var(--secondary);
+}
+
+.stats-chart svg {
+    display: block;
+    max-width: 100%;
+}
+
+.stats-bar {
+    fill: var(--stats-series);
+}
+
+.stats-trend {
+    fill: none;
+    stroke: var(--stats-trend);
+    stroke-width: 2;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+}
+
+.stats-trend-halo {
+    fill: none;
+    stroke: var(--theme);
+    stroke-width: 4;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+}
+
+.stats-prev {
+    fill: none;
+    stroke: var(--secondary);
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+    opacity: 0.8;
+}
+
+.stats-prev-thin {
+    stroke-width: 1;
+    opacity: 0.6;
+}
+
+.stats-grid {
+    stroke: var(--border);
+    stroke-width: 1;
+}
+
+.stats-axis {
+    font-size: 11px;
+    fill: var(--secondary);
+    font-variant-numeric: tabular-nums;
+}
+
+.stats-cursor {
+    fill: var(--code-bg);
+}
+
+.stats-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+/* ---------- Ranked lists ---------- */
+.stats-rank {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.stats-rank-row {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(40px, 4fr) auto;
+    align-items: center;
+    gap: 12px;
+    padding: 7px 0;
+    font-size: 0.82rem;
+    border-bottom: 1px solid var(--border);
+}
+
+.stats-rank-row:last-child {
+    border-bottom: 0;
+}
+
+.stats-rank-name {
+    overflow: hidden;
+    color: var(--primary);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+a.stats-rank-name:hover {
+    text-decoration: underline;
+}
+
+.stats-rank-track {
+    height: 8px;
+}
+
+.stats-rank-fill {
+    display: block;
+    height: 100%;
+    background: var(--stats-mark, var(--stats-series));
+    border-radius: 0 4px 4px 0;
+}
+
+.stats-rank-value {
+    min-width: 3ch;
+    color: var(--primary);
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Map ---------- */
+.stats-map {
+    position: relative;
+    max-width: 620px;
+    margin: 0 auto 6px;
+}
+
+.stats-map-label {
+    position: absolute;
+    padding: 0 3px;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--primary);
+    white-space: nowrap;
+    pointer-events: none;
+    background: color-mix(in srgb, var(--theme) 78%, transparent);
+    border-radius: 3px;
+    font-variant-numeric: tabular-nums;
+}
+
+/* A dot in the colour of the circle shows which circle a label is for. */
+.stats-map-label::before {
+    content: "";
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    margin-right: 3px;
+    vertical-align: 1px;
+    background: var(--stats-mark);
+    border-radius: 50%;
+}
+
+.stats-c0 { --stats-mark: var(--stats-c0); }
+.stats-c1 { --stats-mark: var(--stats-c1); }
+.stats-c2 { --stats-mark: var(--stats-c2); }
+.stats-c3 { --stats-mark: var(--stats-c3); }
+.stats-c4 { --stats-mark: var(--stats-c4); }
+.stats-c5 { --stats-mark: var(--stats-c5); }
+.stats-c6 { --stats-mark: var(--stats-c6); }
+.stats-c7 { --stats-mark: var(--stats-c7); }
+.stats-c-other { --stats-mark: var(--secondary); }
+
+.stats-map svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+}
+
+.stats-land {
+    fill: none;
+    stroke: var(--tertiary);
+    stroke-width: 0.56;
+    stroke-linecap: round;
+}
+
+.stats-bubble {
+    fill: var(--stats-mark, var(--stats-series));
+    fill-opacity: 0.85;
+    stroke: var(--theme);
+    stroke-width: 2px;
+    vector-effect: non-scaling-stroke;
+    cursor: pointer;
+    outline: none;
+}
+
+.stats-bubble:hover,
+.stats-bubble:focus {
+    fill-opacity: 1;
+    stroke: var(--primary);
+}
+
+.stats-bubble:focus-visible {
+    stroke-width: 3px;
+}
+
+/* ---------- Tooltip, empty text, foot ---------- */
+.stats-tooltip {
+    position: absolute;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    padding: 6px 10px;
+    font-size: 0.75rem;
+    line-height: 1.5;
+    color: var(--theme);
+    white-space: nowrap;
+    pointer-events: none;
+    background: var(--primary);
+    border-radius: 6px;
+    transform: translateX(-50%);
+}
+
+.stats-tooltip-title {
+    font-weight: 600;
+}
+
+.stats-empty,
+.stats-error {
+    margin-top: 8px;
+    font-size: 0.8rem;
+    color: var(--secondary);
+}
+
+.stats-board-foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px 12px;
+    margin-top: 10px;
+    padding-top: 8px;
+    font-size: 0.72rem;
+    color: var(--secondary);
+    border-top: 1px solid var(--border);
+}
+
+.stats-board-foot a {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+@media screen and (max-width: 768px) {
+    /* Same side space as .academic-home. The bottom space keeps the foot clear of the scroll-to-top button. */
+    .stats-board {
+        padding: 0 calc(var(--gap) + 1rem) 56px;
+    }
+
+    .stats-board-foot {
+        flex-direction: column;
+    }
+
+    .stats-board-card {
+        padding: 12px 12px 8px;
+    }
+
+    .stats-board-tabs {
+        display: flex;
+    }
+
+    .stats-board-tabs button {
+        flex: 1;
+        min-height: 44px;
+        padding: 4px 6px;
+    }
+
+    .stats-board-periods button {
+        min-height: 44px;
+    }
+
+    .stats-map-label {
+        font-size: 10px;
+    }
+
+    .stats-tile-value {
+        font-size: 1.35rem;
+    }
+
+    .stats-rank-row {
+        grid-template-columns: minmax(0, 6fr) minmax(30px, 3fr) auto;
+        gap: 8px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .stats-board-body {
+        transition: none;
+    }
+}

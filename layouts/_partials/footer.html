@@ -3,6 +3,8 @@
     Reason: the footer of PaperMod-academic-patch is for an old PaperMod version. It breaks the theme toggle.
     This file is the PaperMod footer plus the build date and the credit for the patch.
 */ -}}
+{{- /* Site addition: the statistics board, on the home page only. The footer cache has a separate entry for the home page. */ -}}
+{{- if .IsHome }}{{ partial "stats_board.html" . }}{{ end }}
 {{- if not (.Param "hideFooter") }}
 <footer class="footer">
     {{- if not site.Params.footer.hideCopyright }}
