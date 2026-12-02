@@ -371,6 +371,15 @@ To check the deployment:
 4. If a run fails, open the run and read the log of the failed step.
 5. Open https://anguliachao.github.io/ and make sure that the change is there.
 
+### If the deployment stops at the step "Verify"
+
+The workflow runs `scripts/verify.sh` before it builds the site. If a check fails, the site keeps the last published version.
+
+1. Open the failed run on the Actions tab. Open the step "Verify". Read the `FAIL` lines.
+2. Run `scripts/verify.sh` in the local copy. Correct the fault.
+3. Commit and push again.
+
+If you turned off comments, analytics, or the statistics board on purpose, change the related check in `scripts/verify.sh`.
 ## First-time setup
 
 Do these steps one time for the repository on GitHub.

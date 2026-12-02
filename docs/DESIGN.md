@@ -280,8 +280,9 @@ Job `build`:
 2. Configure GitHub Pages (`actions/configure-pages`).
 3. Download Hugo `HUGO_VERSION` (linux-amd64) from the Hugo releases and add it to the path.
 4. Print the Hugo version.
-5. Run `hugo --gc --minify --baseURL <Pages base URL>/` with `HUGO_ENVIRONMENT=production` and `TZ=Asia/Singapore`.
-6. Upload `public/` as the Pages artifact.
+5. Run `scripts/verify.sh`. If a check fails, the workflow stops here.
+6. Run `hugo --gc --minify --baseURL <Pages base URL>/` with `HUGO_ENVIRONMENT=production` and `TZ=Asia/Singapore`.
+7. Upload `public/` as the Pages artifact.
 
 Job `deploy` publishes the artifact with `actions/deploy-pages`.
 A new run waits for a run that is in progress. The workflow does not cancel a run that is in progress.
@@ -294,6 +295,10 @@ Version pins:
 - To see the pins, run `git submodule status`. A theme changes only if you commit a new submodule pointer.
 - In GitHub "Settings" > "Pages", "Source" must be "GitHub Actions".
 
+- The workflow runs `scripts/verify.sh` after it installs Hugo and before it builds the site.
+  If a check fails, the workflow stops. GitHub Pages then keeps the last published version.
+- If you turn off comments, analytics, or the statistics board, change the related check in the same change.
+  If you do not, the check fails and the workflow does not publish the site.
 ## 7. Visual design
 
 | To change | File |
@@ -387,6 +392,7 @@ The decisions of the initial build are in `docs/PLAN.md`.
 
 | Date | Decision | Reason |
 
+| 2026-12-03 | Run `scripts/verify.sh` in the deployment workflow before the build. | A push with a fault must not replace the published site. |
 | 2026-12-03 | Support Chinese blog posts in the one-language site with `lang: zh` and the tag `中文`. Do not use the multilingual mode of Hugo. | The owner selected this. The multilingual mode needs two copies of the profile and the menu, and the patch has English headings in its templates. |
 | 2026-12-03 | Add the "Cite" button of a publication with a script, not with a template override. | The card template is in the patch. The patch has no license file. |
 |---|---|---|

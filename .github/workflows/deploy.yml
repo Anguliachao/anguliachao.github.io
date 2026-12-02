@@ -48,6 +48,12 @@ jobs:
       - name: Show Hugo version
         run: hugo version
 
+      # The site is not published if a check fails. The checks are in docs/DESIGN.md, section 8.
+      - name: Verify
+        env:
+          TZ: Asia/Singapore
+        run: scripts/verify.sh
+
       - name: Build
         env:
           HUGO_ENVIRONMENT: production
