@@ -39,6 +39,7 @@ content:
       - { name: ShowToc, label: Show table of contents, type: boolean, default: true }
       - { name: TocOpen, label: Open table of contents by default, type: boolean, default: false }
       - { name: comments, label: Show comments, type: boolean, default: true }
+      - { name: cite, label: Show citation section, type: boolean, default: true }
       - name: body
         label: Body
         type: rich-text

@@ -77,6 +77,7 @@ You can add, edit, or delete a blog post in three ways.
 | `ShowToc` | `true` shows the table of contents. |
 | `TocOpen` | `true` opens the table of contents by default. |
 | `comments` | `false` turns comments off for this post. |
+| `cite` | `false` removes the citation section at the end of the post. |
 
 ### Way 1: command line
 
@@ -117,6 +118,14 @@ Pages CMS cannot edit `config.yml`.
 
 After a change in the GitHub web editor or in Pages CMS, run `git pull` in the local copy.
 
+### Citation section of a post
+
+Each post ends with a "Citation" section. It has a text citation and a BibTeX entry.
+The site makes both from the title, the date, and the URL of the post.
+
+- The author name comes from `params.profileMode.title` in `config.yml`, in the form "Last, First".
+- If that form is wrong for your name, set `params.citation.author`.
+- To remove the section from one post, set `cite: false` in its front matter.
 ## Publications, news, and projects
 
 ### Add a publication

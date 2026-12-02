@@ -93,3 +93,19 @@ html:has(dialog.cite-dialog[open]) {
 .cite-dialog button:hover {
     opacity: 0.85;
 }
+
+/* ---------- Citation section of a blog post ---------- */
+.post-citation {
+    margin-top: var(--content-gap);
+    padding-top: 4px;
+    border-top: 1px solid var(--border);
+}
+
+.post-citation h2 {
+    margin-top: 16px;
+    font-size: 1.4rem;
+}
+
+.post-citation blockquote a {
+    overflow-wrap: anywhere;
+}

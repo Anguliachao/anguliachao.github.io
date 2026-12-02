@@ -220,6 +220,17 @@ if with_bibtex:
         if "pub-bibtex" not in html or "/js/cite.min." not in html:
             faults.append("no BibTeX data in " + page)
 
+# Citation section: each blog post in the build has it, unless the post sets `cite: false`.
+for source in glob.glob("content/blog/posts/*.md"):
+    text = read(source)
+    page = "public/blog/posts/%s/index.html" % os.path.basename(source)[:-3].lower()
+    if not os.path.isfile(page):
+        continue   # Hugo did not build this post (draft, future date, or expired)
+    has = "post-citation" in read(page)
+    off = bool(re.search(r"^cite:\s*false", text, re.M))
+    if has == off:
+        faults.append(("citation section in " if has else "no citation section in ") + page)
+
 print("; ".join(faults))
 PY
 )" || problems="${problems:-the Python part of this check failed}"

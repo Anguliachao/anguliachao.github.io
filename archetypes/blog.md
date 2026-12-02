@@ -8,5 +8,6 @@ summary: ""
 ShowToc: true
 TocOpen: false
 comments: true
+cite: true
 ---
 

@@ -1,0 +1,35 @@
+{{- /*
+    Citation section at the end of a blog post. PaperMod single.html calls this partial after the post content.
+    It renders only on a blog post. A post can set `cite: false` in its front matter.
+    The author name is params.citation.author. If that is empty, the partial makes "Last, First"
+    from params.profileMode.title (the last word is the family name).
+*/ -}}
+{{- if and (eq .Section "blog") (eq .Kind "page") (ne .Params.cite false) (not .Date.IsZero) -}}
+{{- $author := "" -}}
+{{- with site.Params.citation }}{{ $author = .author | default "" }}{{ end -}}
+{{- if not $author -}}
+  {{- $words := split (trim (site.Params.profileMode.title | default site.Title | plainify) " ") " " -}}
+  {{- if gt (len $words) 1 -}}
+    {{- $author = printf "%s, %s" (index (last 1 $words) 0) (delimit (first (sub (len $words) 1) $words) " ") -}}
+  {{- else -}}
+    {{- $author = index $words 0 -}}
+  {{- end -}}
+{{- end -}}
+{{- $journal := (urls.Parse site.BaseURL).Host -}}
+{{- with site.Params.citation }}{{ with .journal }}{{ $journal = . }}{{ end }}{{ end -}}
+{{- /* BibTeX key: family name, year, and file name, in ASCII. A file name with no ASCII letters gives the month and day. */ -}}
+{{- $family := index (split $author ",") 0 | lower | replaceRE `[^a-z]` "" | default "post" -}}
+{{- $slug := .File.ContentBaseName | lower | replaceRE `[^a-z0-9]+` "-" | replaceRE `^-+|-+$` "" | default (.Date.Format "0102") -}}
+{{- $key := printf "%s%s%s" $family (.Date.Format "2006") $slug -}}
+{{- $title := .Title | plainify | htmlUnescape -}}
+{{- $bib := printf "@article{%s,\n  title   = {%s},\n  author  = {%s},\n  journal = {%s},\n  year    = {%s},\n  month   = {%s},\n  url     = {%s}\n}" $key $title $author $journal (.Date.Format "2006") (.Date.Format "Jan") .Permalink }}
+<section class="post-citation post-content md-content" aria-labelledby="post-citation-title">
+  <h2 id="post-citation-title">Citation</h2>
+  <p>Cited as:</p>
+  <blockquote>
+    <p>{{ $author }}. ({{ .Date.Format "Jan 2006" }}). {{ $title }}. {{ $journal }}. <a href="{{ .Permalink }}">{{ .Permalink }}</a></p>
+  </blockquote>
+  <p>Or</p>
+  {{ transform.Highlight $bib "bibtex" }}
+</section>
+{{- end -}}

@@ -51,6 +51,7 @@ The patch uses the old name `layouts/partials`. Hugo treats the two names as the
 | `assets/js/cite.js` | New. `extend_head.html` loads it on the home page and the publication list. | It adds a "Cite" button to each publication card that has a BibTeX entry. The cards are in the patch, thus a script adds the button. |
 | `layouts/_partials/extend_head.html` | Overrides the empty PaperMod hook. | It loads the KaTeX stylesheet on pages with math. It calls `analytics.html`. It writes the BibTeX data and loads `cite.js` on the home page and the publication list. |
 | `layouts/_partials/comments.html` | Overrides the empty PaperMod partial. | It loads giscus with an inline script. A `MutationObserver` keeps the comment theme the same as the site theme. |
+| `layouts/_partials/extend_post_content.html` | Overrides the empty PaperMod hook. | Citation section at the end of a blog post: a text citation and a BibTeX entry, made from the title, the date, and the URL. |
 | `layouts/_partials/analytics.html` | New. | It calls one partial for each key in `params.analytics`, only in a production build. |
 | `layouts/_partials/analytics/umami.html` | New. | Umami script. It renders nothing if `websiteId` is empty. |
 | `layouts/_partials/analytics/baidu.html` | New. | Baidu Tongji script. It renders nothing if `id` is empty. |
@@ -87,6 +88,7 @@ If you change a field, change the archetype, `.pages.yml`, and this section.
 | `summary` | No | Text for the blog list. Required in practice if the first paragraph has math. |
 | `ShowToc`, `TocOpen` | No | Table of contents. The defaults are in `params`. |
 | `comments` | No | `false` turns comments off for the post. The default is `params.comments`. |
+| `cite` | No | `false` removes the citation section at the end of the post. |
 
 ### Publication: `content/pubs/<year>-<name>.md`
 
@@ -158,6 +160,8 @@ All custom parameters are in `config.yml`.
 | `params.statsBoard.shareUrl` | Target of the "Full statistics" link in the board. |
 | `params.statsBoard.timezone` | `Asia/Singapore`. A day in the board starts at 00:00 in this time zone. |
 | `params.comments` | Main switch for comments. A post can set `comments: false`. |
+| `params.citation.author` | Author name in the citation section of a post, as "Last, First". If it is empty, the site makes the name from `params.profileMode.title`. The last word is the family name. |
+| `params.citation.journal` | Name after the title in the citation. If it is empty, the site uses the host name of `baseURL`. |
 | `params.giscus` | giscus values (see section 5). |
 | `params.analytics` | One key for each analytics provider (see section 5). |
 | `cascade` | `build.render: never` and `build.list: local` for `/news/**` and `/pubs/**`. These items have no page of their own. |
@@ -298,7 +302,7 @@ The exit code is not 0 if a check fails.
 | 7 | Leftovers | No HTML file contains template placeholders or Hugo error text. |
 | 8 | Math | Hugo rendered math in one or more blog posts. Only pages with math load the KaTeX stylesheet. |
 | 9 | Stats board | The board markup is on the home page only. The home page loads the board script. A build with an empty `shareId` has no board. `static/data/world-map.json` has a correct structure. |
-| 10 | Extras | If a publication has `bibtex`, the home page and the publication list have the BibTeX data and the cite script. No two publications have the same title. |
+| 10 | Extras | If a publication has `bibtex`, the home page and the publication list have the BibTeX data and the cite script. No two publications have the same title. Each blog post in the build has the citation section, unless it sets `cite: false`. |
 
 `scripts/check_links.py` does not check external links.
 Check 4 and check 6 fail if you turn giscus or Umami off in `config.yml`. Update the check in the same change.

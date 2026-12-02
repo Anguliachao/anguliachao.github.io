@@ -106,6 +106,11 @@ params:
   footer:
     text: "[Site stats](https://cloud.umami.is/share/Aho4u69MzLuQ9PwJ)"
 
+  # Citation section at the end of a blog post. A post can set `cite: false`.
+  citation:
+    author: ""     # "Last, First". If empty, the site makes it from profileMode.title (the last word is the family name).
+    journal: ""    # If empty, the site uses the host name of baseURL.
+
   # Comments master switch. A post can set `comments: false` in its front matter.
   comments: true
 
