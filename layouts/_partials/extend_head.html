@@ -3,6 +3,7 @@
   1. KaTeX stylesheet, only on pages that contain math.
      layouts/_markup/render-passthrough.html sets the "hasMath" flag in the page store.
   2. Analytics scripts (see analytics.html).
+  3. BibTeX data and the "Cite" script, on the home page and the publication list.
 */ -}}
 {{- /* This version must match the KaTeX version that `hugo env` shows (github.com/KaTeX/KaTeX).
        If you change the version, change the integrity hash too. */ -}}
@@ -14,3 +15,20 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@{{ $katexVersion }}/dist/katex.min.css" integrity="{{ $katexIntegrity }}" crossorigin="anonymous">
 {{- end }}
 {{ partial "analytics.html" . }}
+{{- /* "Cite" button of a publication. The cards are in the theme patch, thus a script adds the button.
+       The data is a list of `title` and `bibtex` (front matter field `bibtex`). The script finds a card by its title. */ -}}
+{{- if or .IsHome (eq .Type "publications") }}
+  {{- $bib := slice }}
+  {{- with site.GetPage "pubs" }}
+    {{- range $pub := .Pages }}
+      {{- with $pub.Params.bibtex }}
+        {{- $bib = $bib | append (dict "title" (replaceRE `\s+` " " (trim $pub.Title " ")) "bibtex" (trim . "\n ")) }}
+      {{- end }}
+    {{- end }}
+  {{- end }}
+  {{- if $bib }}
+    {{- $cite := resources.Get "js/cite.js" | minify | fingerprint }}
+<script type="application/json" id="pub-bibtex">{{ $bib | jsonify | safeJS }}</script>
+<script defer src="{{ $cite.RelPermalink }}" integrity="{{ $cite.Data.Integrity }}"></script>
+  {{- end }}
+{{- end }}

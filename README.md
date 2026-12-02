@@ -53,7 +53,7 @@ Do these steps one time on each computer.
    `git config user.name "Anguliachao"`
    `git config user.email "Anguliachao@users.noreply.github.com"`
 10. Run `git config user.email` and `git remote -v`. Make sure that both show the account Anguliachao.
-11. Run `scripts/verify.sh`. Make sure that the last line is `SUMMARY  9 passed, 0 failed`.
+11. Run `scripts/verify.sh`. Make sure that the last line is `SUMMARY  10 passed, 0 failed`.
 
 `scripts/verify.sh` needs `hugo`, `bash`, and `python3`. It does not need a network connection.
 If a check fails on a new clone, first compare the Hugo version with step 2.
@@ -135,6 +135,18 @@ The author name that is equal to `params.profileMode.nameInPub` in `config.yml` 
 The publication list at `/pubs/` groups publications by `topics` or by year.
 A publication has no page of its own.
 
+To add a "Cite" button to a publication, add the field `bibtex` to its front matter:
+
+```yaml
+bibtex: |
+  @InProceedings{Key_2026,
+      author = {...},
+      title  = {...}
+  }
+```
+
+Copy the entry from the official source (for example CVF Open Access, DBLP, or arXiv). Do not change its text.
+Indent each line of the entry by two spaces. A publication without `bibtex` has no button.
 ### Add a news item
 
 1. Run `hugo new content news/<yyyy-mm-dd>-<name>.md`. Hugo uses `archetypes/news.md`.
@@ -285,7 +297,7 @@ Check 9 of `scripts/verify.sh` then fails, because it looks for the board. Chang
 
 1. Run `scripts/verify.sh`.
 2. Make sure that each line starts with `PASS`.
-3. Make sure that the last line is `SUMMARY  9 passed, 0 failed`.
+3. Make sure that the last line is `SUMMARY  10 passed, 0 failed`.
 
 The script builds the site into `public/` and checks the result. It does not use the network.
 If a line starts with `FAIL`, correct the problem before you publish.

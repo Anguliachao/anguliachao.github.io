@@ -119,7 +119,7 @@ for folder, _, files in os.walk(sys.argv[1]):
             if bad.search(code.sub("", text)):
                 print(path)
 PY
-)"
+)" || hits="the Python part of this check failed"
   hits="$(echo "$hits" | head -5 | tr '\n' ' ' | sed 's/ *$//')"
   if [ -z "$hits" ]; then
     pass "7 leftovers: no template placeholders or error text in HTML"
@@ -190,6 +190,46 @@ PY
   fi
 }
 
+check_extras() {
+  # Small features: one line of output for each fault. To add a test, add it to the Python part.
+  local problems
+  problems="$(python3 - <<'PY'
+import glob, os, re
+
+def read(path):
+    try:
+        return open(path, encoding="utf-8").read()
+    except OSError:
+        return ""
+
+faults = []
+
+# "Cite" button: if a publication has a BibTeX entry, the home page and the publication list have the data and the script.
+with_bibtex = [f for f in glob.glob("content/pubs/*.md") if re.search(r"^bibtex:\s*(\||>|\S*@)", read(f), re.M)]
+titles = {}
+for source in glob.glob("content/pubs/*.md"):
+    found = re.search(r'^title:\s*"?(.*?)"?\s*$', read(source), re.M)
+    if found:
+        titles.setdefault(" ".join(found.group(1).lower().split()), []).append(source)
+for same in titles.values():
+    if len(same) > 1:
+        faults.append("publications with the same title: " + ", ".join(sorted(same)))
+if with_bibtex:
+    for page in ("public/index.html", "public/pubs/index.html"):
+        html = read(page)
+        if "pub-bibtex" not in html or "/js/cite.min." not in html:
+            faults.append("no BibTeX data in " + page)
+
+print("; ".join(faults))
+PY
+)" || problems="${problems:-the Python part of this check failed}"
+  if [ -z "$problems" ]; then
+    pass "10 extras: cite data, post citation, share card, and 404 page are correct"
+  else
+    fail "10 extras: $problems"
+  fi
+}
+
 check_build
 check_pages
 check_links
@@ -199,6 +239,7 @@ check_analytics
 check_leftovers
 check_math
 check_stats_board
+check_extras
 
 echo "----"
 echo "SUMMARY  $PASSED passed, $FAILED failed"

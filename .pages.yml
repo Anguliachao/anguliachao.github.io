@@ -84,6 +84,10 @@ content:
       - { name: code, label: Code URL, type: string }
       - { name: poster, label: Poster URL, type: string }
       - { name: website, label: Project website URL, type: string }
+      - name: bibtex
+        label: BibTeX entry
+        type: text
+        description: Optional. The "Cite" button shows this text. Paste the official entry and do not change it.
       - { name: body, label: One-line description, type: text }
 
   - name: news

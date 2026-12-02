@@ -48,7 +48,8 @@ The patch uses the old name `layouts/partials`. Hugo treats the two names as the
 | `layouts/_partials/extend_footer.html` | Overrides `extend_footer.html` of the patch. | It has the script that opens and closes the menu on narrow screens. |
 | `layouts/_partials/stats_board.html` | New. `footer.html` calls it on the home page only. | Markup of the statistics board. The home page template is in the patch, thus the board attaches to the footer partial. |
 | `assets/js/stats-board.js` | New. | It reads the Umami share API, draws the three panels as SVG, and keeps the board hidden if a request fails. |
-| `layouts/_partials/extend_head.html` | Overrides the empty PaperMod hook. | It loads the KaTeX stylesheet on pages with math. It calls `analytics.html`. |
+| `assets/js/cite.js` | New. `extend_head.html` loads it on the home page and the publication list. | It adds a "Cite" button to each publication card that has a BibTeX entry. The cards are in the patch, thus a script adds the button. |
+| `layouts/_partials/extend_head.html` | Overrides the empty PaperMod hook. | It loads the KaTeX stylesheet on pages with math. It calls `analytics.html`. It writes the BibTeX data and loads `cite.js` on the home page and the publication list. |
 | `layouts/_partials/comments.html` | Overrides the empty PaperMod partial. | It loads giscus with an inline script. A `MutationObserver` keeps the comment theme the same as the site theme. |
 | `layouts/_partials/analytics.html` | New. | It calls one partial for each key in `params.analytics`, only in a production build. |
 | `layouts/_partials/analytics/umami.html` | New. | Umami script. It renders nothing if `websiteId` is empty. |
@@ -62,6 +63,7 @@ The patch uses the old name `layouts/partials`. Hugo treats the two names as the
 | `assets/css/extended/site.css` | New. | `[data-theme="dark"]` rules, because the patch uses the old `.dark` class. Plain background for the home page, the publication list, and the news list. |
 | `assets/css/extended/blog.css` | New. | Scroll boxes for wide equations and wide tables. White background for SVG images in dark mode. |
 | `assets/css/extended/comments.css` | New. | Style of the comment area. |
+| `assets/css/extended/cite.css` | New. | Style of the "Cite" button, the BibTeX dialog, and the citation section of a blog post. |
 | `assets/css/extended/stats-board.css` | New. | Style of the statistics board. |
 | `assets/css/extended/projects.css` | New. | Card grid, link buttons, and the iframe box. |
 
@@ -99,6 +101,7 @@ If you change a field, change the archetype, `.pages.yml`, and this section.
 | `topics` | No | List of topics for the "By Topic" view. |
 | `preview` | No | File name of a thumbnail in `content/pubs/preview/`. |
 | `full_text`, `html`, `code`, `poster`, `website` | No | URLs of the link buttons. |
+| `bibtex` | No | BibTeX entry, as a multi-line text. If it is set, the card has a "Cite" button. Keep the text of the official source. |
 | Body | No | One-line description. |
 
 `content/pubs/preview/index.md` is a headless page. It makes the thumbnails page resources.
@@ -295,6 +298,7 @@ The exit code is not 0 if a check fails.
 | 7 | Leftovers | No HTML file contains template placeholders or Hugo error text. |
 | 8 | Math | Hugo rendered math in one or more blog posts. Only pages with math load the KaTeX stylesheet. |
 | 9 | Stats board | The board markup is on the home page only. The home page loads the board script. A build with an empty `shareId` has no board. `static/data/world-map.json` has a correct structure. |
+| 10 | Extras | If a publication has `bibtex`, the home page and the publication list have the BibTeX data and the cite script. No two publications have the same title. |
 
 `scripts/check_links.py` does not check external links.
 Check 4 and check 6 fail if you turn giscus or Umami off in `config.yml`. Update the check in the same change.
@@ -317,6 +321,10 @@ To add a check:
   After the first edit of a post with math in Pages CMS, examine the commit diff.
 - The statistics board uses the API of the Umami share page. This API has no public documentation.
   If Umami changes it, the board stays hidden. Then compare the requests of the share page with `assets/js/stats-board.js`.
+- The checks test the HTML that Hugo makes. They do not run JavaScript. They cannot find a fault in `cite.js` or in the click events.
+- The "Cite" script finds a card by its title. Two publications must not have the same title.
+- The "Cite" button of a publication needs JavaScript. `assets/js/cite.js` finds the cards by the patch class names
+  `.publication-item`, `.publication-title`, and `.publication-links`. After an update of the patch, test the button.
 - `layouts/_partials/header.html` and `footer.html` are copies of PaperMod files with small additions.
   After an update of the PaperMod submodule, compare them with the new PaperMod files.
 - The blog list shows pagination links only if there are more posts than `pagination.pagerSize` (10).
@@ -335,6 +343,8 @@ Record each important decision after the initial build as a new row in this tabl
 The decisions of the initial build are in `docs/PLAN.md`.
 
 | Date | Decision | Reason |
+
+| 2026-12-03 | Add the "Cite" button of a publication with a script, not with a template override. | The card template is in the patch. The patch has no license file. |
 |---|---|---|
 | 2026-12-03 | Draw the trend line only if 3 or more days of the selected period have page views. | With 1 or 2 days of data, the line lies on the baseline and looks like an error. The owner confirmed this rule. |
 | 2026-12-02 | Read the statistics in the browser from the Umami share API. | The free Umami plan has no API key. The share page cannot go into an iframe (`X-Frame-Options: SAMEORIGIN`). The share API permits cross-origin requests. Risk: the API is not documented. |

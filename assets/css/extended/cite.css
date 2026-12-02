@@ -1,0 +1,95 @@
+/*
+ * Citation features: the "Cite" button and dialog of a publication (assets/js/cite.js),
+ * and the citation section of a blog post (layouts/_partials/extend_post_content.html).
+ */
+button.pub-cite {
+    font-family: inherit;
+    font-size: 0.75rem;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+/* The publication list has no link row. The script adds a row for the button. */
+.publication-links.publication-links-cite-only {
+    justify-content: flex-start;
+    margin-top: 6px;
+}
+
+button.pub-cite:focus-visible,
+.cite-dialog button:focus-visible,
+.cite-dialog-pre:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+
+.cite-dialog {
+    width: min(1040px, calc(100vw - 32px));
+    max-height: calc(100vh - 48px);
+    margin: auto;
+    padding: 0;
+    color: var(--primary);
+    background: var(--theme);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
+}
+
+.cite-dialog::backdrop {
+    background: rgba(0, 0, 0, 0.45);
+}
+
+.cite-dialog-body {
+    padding: 16px;
+}
+
+/* No page scroll behind the open dialog. */
+html:has(dialog.cite-dialog[open]) {
+    overflow: hidden;
+}
+
+.cite-dialog-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+}
+
+.cite-dialog-head h2 {
+    font-size: 1.1rem;
+}
+
+.cite-dialog-pre {
+    max-height: 50vh;
+    margin: 0 0 12px;
+    padding: 12px;
+    overflow: auto;
+    font-size: 0.74rem;
+    line-height: 1.5;
+    white-space: pre;
+    color: var(--content);
+    background: var(--code-bg);
+    border-radius: 6px;
+}
+
+.cite-dialog-pre code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.cite-dialog button {
+    min-height: 36px;
+    padding: 4px 14px;
+    font-size: 0.8rem;
+    cursor: pointer;
+    border: 1px solid var(--secondary);
+    border-radius: 6px;
+}
+
+.cite-dialog-copy {
+    min-width: 80px;
+    color: var(--theme);
+    background: var(--primary);
+}
+
+.cite-dialog button:hover {
+    opacity: 0.85;
+}

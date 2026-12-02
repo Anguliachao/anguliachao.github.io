@@ -15,6 +15,8 @@ poster: ""
 website: ""
 equal_contributors: []
 corresponding_authors: []
+# Optional. The BibTeX entry for the "Cite" button. Keep the lines as they are in the source.
+bibtex: ""
 ---
 
 One-line description of the publication.
