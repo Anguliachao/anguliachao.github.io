@@ -35,6 +35,12 @@
 }
 
 @media screen and (max-width: 768px) {
+    /* A period such as "2021.11 - 2025.07" is wider than the 12ch column of the patch. */
+    .academic-home .home-item .experience-period {
+        flex: 0 0 auto;
+        width: auto;
+    }
+
     /* The footer text has two or three lines on a narrow screen. */
     :root {
         --footer-height: 120px;

@@ -30,7 +30,7 @@ content:
       - { name: title, label: Title, type: string, required: true }
       - { name: date, label: Date, type: date, required: true }
       - { name: draft, label: Draft (not published), type: boolean, default: true }
-      - { name: author, label: Author, type: string, default: Your Name }
+      - { name: author, label: Author, type: string, default: Angulia Yang }
       - { name: tags, label: Tags, type: string, list: true }
       - name: summary
         label: Summary

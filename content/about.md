@@ -5,8 +5,8 @@ build:
   list: local
 ---
 
-This is placeholder text. Write a short biography here: your position, your research interests, and what you work on now.
+I am an AI engineer with more than eight years of experience in **computer vision**: detection, segmentation, tracking, video understanding, image restoration, and multi-view vision.
 
-My research interests include **example topic one**, **example topic two**, and example topic three. Before my current position, I studied at Example Institute of Technology.
+My teams won first place in several CVPR NTIRE and ECCV challenges. I work across industry and research, and I turn new methods into production systems.
 
-You can use Markdown here, for example a [link](https://example.org/).
+My current interests are **LLMs, AGI, multimodal AI, and recursive self-improvement (RSI)**.

@@ -187,7 +187,7 @@ To embed a demo that a different server hosts:
 | Default author in Pages CMS | `.pages.yml` | `default` of the `author` field in the `blog` collection |
 | Author of existing posts | `content/blog/posts/*.md` | `author` |
 
-The placeholder name in these fields is `Your Name`.
+The two placeholder posts still use the name `Your Name`.
 
 ## Math and images in blog posts
 

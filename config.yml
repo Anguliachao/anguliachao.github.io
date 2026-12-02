@@ -1,6 +1,6 @@
 # Site configuration. See docs/DESIGN.md for the meaning of the custom parameters.
 baseURL: https://anguliachao.github.io/
-title: Your Name
+title: Angulia Yang
 locale: en-us
 theme: [PaperMod-academic-patch, hugo-PaperMod]
 
@@ -85,8 +85,8 @@ menu:
       weight: 70
 
 params:
-  description: "Academic homepage and blog of Your Name."
-  author: Your Name
+  description: "Homepage and blog of Angulia Yang: computer vision, deep learning, and multimodal AI."
+  author: Angulia Yang
   defaultTheme: auto
   # The archive and the post navigation use only this section.
   mainSections: [blog]
@@ -123,23 +123,55 @@ params:
     sideBySideAbout: true
     showToc: false
     imageUrl: images/avatar.png   # a file in assets/
-    imageTitle: Portrait of Your Name
+    imageTitle: Portrait of Angulia Yang
     imageWidth: 200
     imageHeight: 200
-    title: Your Name
-    nameInPub: Your Name          # this author name is bold in publication lists
+    title: Angulia Yang
+    nameInPub: Angulia Yang          # this author name is bold in publication lists
     subtitle: Your Position
-    affiliation: Your Department, Your University
-    email: your.name@example.com
+    affiliation: Your Affiliation
+    email: anguliachao@gmail.com
     experience:
-      - period: 2024 - present
-        description: "Assistant Professor, Example University."
-      - period: 2019 - 2024
-        description: "Ph.D. Student, Example Institute of Technology."
+      - period: 2021.11 - 2025.07
+        description: "Senior Algorithm Engineer / Functional Tech Lead, BIGO Technology Pte Ltd."
+      - period: 2019.05 - 2021.11
+        description: "Senior Research Engineer, UIUC – Advanced Digital Sciences Center."
+      - period: 2018.01 - 2019.04
+        description: "Senior Research Engineer, XjeraLabs Pte Ltd."
+      - period: 2017.07 - 2017.12
+        description: "Machine Learning Engineer, Hanalytics Pte Ltd."
+      - period: 2017.06
+        description: "Master of Technology, School of Computing, National University of Singapore (NUS)."
+      - period: 2016.06
+        description: "Bachelor of Engineering, School of Computer Science, Si Chuan University (SCU), China."
     awards:
+      - year: 2025
+        name: "1st place (Classic and Large Model Tracks) and 2nd place (Efficiency Track), NTIRE 2025 Light Field Image Super-Resolution Challenge"
+        organization: CVPR
       - year: 2024
-        name: Example Best Paper Award
-        organization: Example Conference
+        name: "3rd place (High-Fidelity Track), NTIRE 2024 Light Field Image Super-Resolution Challenge"
+        organization: CVPR
+      - year: 2023
+        name: "1st place (Fidelity Track), NTIRE 2023 Light Field Image Super-Resolution Challenge"
+        organization: CVPR
+      - year: 2022
+        name: "1st place, NTIRE 2022 Stereo Image Super-Resolution Challenge"
+        organization: CVPR
+      - year: 2022
+        name: "1st place, Urban3D Challenge (Instance Segmentation)"
+        organization: ECCV
+      - year: 2022
+        name: "2nd place, Urban3D Challenge (Semantic Segmentation)"
+        organization: ECCV
+      - year: 2019
+        name: "Silver Medal (top 2% of 2943 teams), Diabetic Retinopathy Image Classification"
+        organization: APTOS
+      - year: 2016
+        name: "14th place of 341 teams"
+        organization: KDDCup
+      - year: 2016
+        name: "1st Prize, SG Property Data Challenge"
+        organization: NUS & LTA
 
   socialIcons:
     - name: github
@@ -150,10 +182,10 @@ params:
       url: https://scholar.google.com/
     - name: linkedin
       title: LinkedIn
-      url: https://www.linkedin.com/
+      url: https://www.linkedin.com/in/anguliayang/
     - name: email
       title: Email
-      url: mailto:your.name@example.com
+      url: mailto:anguliachao@gmail.com
 
   # giscus comments. If repo, repoId, category, or categoryId is empty, no comment area is rendered.
   giscus:
