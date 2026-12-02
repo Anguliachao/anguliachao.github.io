@@ -254,6 +254,14 @@ To turn Umami off, set `params.analytics.umami.websiteId` to `""`.
 `params.analytics.baidu.id` is a reserved switch for Baidu Tongji. It is empty, thus Baidu Tongji is off.
 To turn Baidu Tongji on, set `params.analytics.baidu.id` to the ID of the site.
 
+### Public statistics link
+
+The footer has a "Site stats" link. It opens the public Umami share page.
+
+1. To get the URL again, open the website settings in Umami Cloud. Turn on "Share URL". Copy the URL.
+2. Put the URL in `params.footer.text` in `config.yml`.
+3. To remove the link, delete `params.footer.text`.
+
 ## Verify
 
 1. Run `scripts/verify.sh`.

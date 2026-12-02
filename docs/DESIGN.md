@@ -145,6 +145,7 @@ All custom parameters are in `config.yml`.
 | `params.profileMode.sideBySideAbout`, `showToc` | Layout options of the patch. The two values are `false`. |
 | `params.socialIcons` | List of `name`, `title`, and `url`. The home page shows the icons. |
 | `params.mainSections` | `[blog]`. The archive and the post navigation use only this section. |
+| `params.footer.text` | Markdown text in the footer. It contains the "Site stats" link to the public Umami share page. To remove the link, delete the value. |
 | `params.comments` | Main switch for comments. A post can set `comments: false`. |
 | `params.giscus` | giscus values (see section 5). |
 | `params.analytics` | One key for each analytics provider (see section 5). |

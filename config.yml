@@ -102,6 +102,10 @@ params:
   ShowPageNums: true
   ShowRssButtonInSectionTermList: true
 
+  # Extra footer text (Markdown). The link opens the public Umami statistics page (Umami share URL).
+  footer:
+    text: "[Site stats](https://cloud.umami.is/share/Aho4u69MzLuQ9PwJ)"
+
   # Comments master switch. A post can set `comments: false` in its front matter.
   comments: true
 
