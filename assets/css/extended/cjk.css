@@ -59,6 +59,11 @@ html:lang(zh) .post-citation p {
     border-radius: 4px;
 }
 
+/* PaperMod underlines each link in the meta line below a title. The mark has a border and needs no underline. */
+.post-meta a.lang-badge {
+    text-decoration: none;
+}
+
 /* A larger area for a finger. */
 .lang-badge::after {
     content: "";
