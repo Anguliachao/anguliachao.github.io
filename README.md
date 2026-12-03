@@ -119,6 +119,12 @@ Pages CMS cannot edit `config.yml`.
 
 After a change in the GitHub web editor or in Pages CMS, run `git pull` in the local copy.
 
+### Table of contents
+
+- A post shows a table of contents if `ShowToc` is `true`.
+- On a wide screen (1340 px or more) the table of contents is at the right of the text. It marks the current section.
+- On a narrower screen it is above the text. `TocOpen: true` opens it at the start.
+
 ### A post in Chinese
 
 1. Create the post as usual.

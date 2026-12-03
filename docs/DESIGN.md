@@ -49,7 +49,8 @@ The patch uses the old name `layouts/partials`. Hugo treats the two names as the
 | `layouts/_partials/stats_board.html` | New. `footer.html` calls it on the home page only. | Markup of the statistics board. The home page template is in the patch, thus the board attaches to the footer partial. |
 | `assets/js/stats-board.js` | New. | It reads the Umami share API, draws the three panels as SVG, and keeps the board hidden if a request fails. |
 | `assets/js/cite.js` | New. `extend_head.html` loads it on the home page and the publication list. | It adds a "Cite" button to each publication card that has a BibTeX entry. The cards are in the patch, thus a script adds the button. |
-| `layouts/_partials/extend_head.html` | Overrides the empty PaperMod hook. | It loads the KaTeX stylesheet on pages with math. It calls `analytics.html`. It writes the BibTeX data and loads `cite.js` on the home page and the publication list. It writes the site verification tag. |
+| `layouts/_partials/extend_head.html` | Overrides the empty PaperMod hook. | It loads the KaTeX stylesheet on pages with math. It calls `analytics.html`. It writes the BibTeX data and loads `cite.js` on the home page and the publication list. It writes the site verification tag. It loads the post scripts on blog posts and project pages. |
+| `assets/js/post-toc.js` | New. `extend_head.html` joins the files `assets/js/post-*.js` to one file and loads it on blog posts and project pages. | On a wide screen it opens the table of contents and marks the link of the current section. |
 | `layouts/_partials/comments.html` | Overrides the empty PaperMod partial. | It loads giscus with an inline script. A `MutationObserver` keeps the comment theme the same as the site theme. |
 | `layouts/_partials/extend_post_content.html` | Overrides the empty PaperMod hook. | Citation section at the end of a blog post: a text citation and a BibTeX entry, made from the title, the date, and the URL. |
 | `layouts/_partials/analytics.html` | New. | It calls one partial for each key in `params.analytics`, only in a production build. |
@@ -72,6 +73,7 @@ The patch uses the old name `layouts/partials`. Hugo treats the two names as the
 | `assets/css/extended/cite.css` | New. | Style of the "Cite" button, the BibTeX dialog, and the citation section of a blog post. |
 | `assets/css/extended/cjk.css` | New. | Fonts, line height, and justification for a page with `lang="zh-CN"`. Style of the mark "中文". |
 | `assets/css/extended/stats-board.css` | New. | Style of the statistics board. |
+| `assets/css/extended/post.css` | New. | Reading aids of a post page. On a screen of 1340 px or more, the table of contents is beside the text. |
 | `assets/css/extended/projects.css` | New. | Card grid, link buttons, and the iframe box. |
 
 The site does not override `index_profile_academic.html` of the patch (see section 9).
@@ -313,6 +315,7 @@ Version pins:
 | Page widths | `assets/css/extended/custom.css`, part "Page widths" |
 | Menu breakpoint for narrow screens | `assets/css/extended/custom.css`, `@media screen and (max-width: 860px)` |
 | Blog post details (equations, tables, SVG images) | `assets/css/extended/blog.css` |
+| Table of contents beside the text | `assets/css/extended/post.css`. The breakpoint (1340 px) is also in `assets/js/post-toc.js`. |
 | Comment area | `assets/css/extended/comments.css` |
 | Statistics board | `assets/css/extended/stats-board.css`. `--stats-series` is the colour of the bars and the map circles. |
 | Project cards, buttons, and iframe box | `assets/css/extended/projects.css`. The grid changes at 600 px. |
@@ -322,7 +325,10 @@ Version pins:
 - The home page, the publication list, the news list, and the project list are 900 px wide.
 - The header and the footer use `--nav-width` (1024 px).
 - Dark mode uses the attribute `data-theme="dark"` on the `<html>` element. `params.defaultTheme` is `auto`.
+- On a screen of 1340 px or more, the table of contents of a post is at the right of the text. It stays in view during scrolling.
+  On a narrower screen it is above the text, as in PaperMod.
 - After a style change, check screenshots at 1280 px and 390 px, in light mode and dark mode.
+  For the table of contents beside the text, also use 1440 px.
 
 ## 8. Verification
 
@@ -346,7 +352,7 @@ The script deletes only the two literal paths `public` and `.verify-tmp`. It doe
 | 9 | Stats board | The board markup is on the home page only. The home page loads the board script. A build with an empty `shareId` has no board. `static/data/world-map.json` has a correct structure. |
 | 10 | Extras | If a publication has `bibtex`, the home page and the publication list have the BibTeX data and the cite script. No two publications have the same title. Each blog post in the build has the citation section, unless it sets `cite: false`. The share card image is in the build, and the home page and the blog posts have `og:image`. `404.html` is the site page. |
 | 11 | Chinese posts | A post with `lang: zh` has `<html lang="zh-CN">`, the mark, and the tag `中文`. Other posts have no mark. If the build has a Chinese post, the blog list has the mark and `/tags/中文/` exists. |
-| 12 | Post features | The home page lists the newest blog posts in "Recent Posts". The number is `params.homeRecentPosts`. |
+| 12 | Post features | The home page lists the newest blog posts in "Recent Posts". The number is `params.homeRecentPosts`. Each blog post loads the post script file. |
 
 `scripts/check_links.py` does not check external links.
 Check 4 and check 6 fail if you turn giscus or Umami off in `config.yml`. Update the check in the same change.
@@ -369,7 +375,9 @@ To add a check:
   After the first edit of a post with math in Pages CMS, examine the commit diff.
 - The statistics board uses the API of the Umami share page. This API has no public documentation.
   If Umami changes it, the board stays hidden. Then compare the requests of the share page with `assets/js/stats-board.js`.
-- The checks test the HTML that Hugo makes. They do not run JavaScript. They cannot find a fault in `cite.js` or in the click events.
+- The checks test the HTML that Hugo makes. They do not run JavaScript. They cannot find a fault in `cite.js`, in the click events, or in the post scripts.
+- The table of contents beside the text uses the PaperMod structure `.post-single > details.toc`. PaperMod does not have this layout.
+  If PaperMod changes the structure, the table of contents stays above the text. Without JavaScript it is closed at the start and has no mark.
 - The "Cite" script finds a card by its title. Two publications must not have the same title.
 - The "Cite" button of a publication needs JavaScript. `assets/js/cite.js` finds the cards by the patch class names
   `.publication-item`, `.publication-title`, and `.publication-links`. After an update of the patch, test the button.
@@ -401,6 +409,7 @@ The decisions of the initial build are in `docs/PLAN.md`.
 
 | Date | Decision | Reason |
 |---|---|---|
+| 2026-12-03 | Put the table of contents beside the text with CSS and a script. Do not override `toc.html` of PaperMod. | One more copy of a PaperMod file needs a comparison after each PaperMod update. The CSS and the script fail safely: the table of contents then stays above the text. |
 | 2026-12-03 | Put the "Recent Posts" section at the end of the home page, after the sections of the patch. | The home page template is in the patch, thus the site cannot put a section between two patch sections. The owner accepted this position. A script that moves the section makes the page jump. |
 | 2026-12-03 | Run `scripts/verify.sh` in the deployment workflow before the build. | A push with a fault must not replace the published site. |
 | 2026-12-03 | Support Chinese blog posts in the one-language site with `lang: zh` and the tag `中文`. Do not use the multilingual mode of Hugo. | The owner selected this. The multilingual mode needs two copies of the profile and the menu, and the patch has English headings in its templates. |

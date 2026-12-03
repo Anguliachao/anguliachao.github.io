@@ -5,6 +5,7 @@
   2. Analytics scripts (see analytics.html).
   3. Site verification tag (params.siteVerification.google).
   4. BibTeX data and the "Cite" script, on the home page and the publication list.
+  5. Scripts of a post page (assets/js/post-*.js), as one file, on blog posts and project pages.
 */ -}}
 {{- /* This version must match the KaTeX version that `hugo env` shows (github.com/KaTeX/KaTeX).
        If you change the version, change the integrity hash too. */ -}}
@@ -35,4 +36,10 @@
 <script type="application/json" id="pub-bibtex">{{ $bib | jsonify | safeJS }}</script>
 <script defer src="{{ $cite.RelPermalink }}" integrity="{{ $cite.Data.Integrity }}"></script>
   {{- end }}
+{{- end }}
+{{- /* Scripts of a post page. Hugo joins the files to one file. Each file does nothing if its target is not on the page. */ -}}
+{{- if and (eq .Kind "page") (in (slice "blog" "projects") .Section) }}
+  {{- $parts := slice (resources.Get "js/post-toc.js") }}
+  {{- $post := $parts | resources.Concat "js/post.js" | minify | fingerprint }}
+<script defer src="{{ $post.RelPermalink }}" integrity="{{ $post.Data.Integrity }}"></script>
 {{- end }}

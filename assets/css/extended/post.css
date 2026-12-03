@@ -1,0 +1,84 @@
+/*
+ * Reading aids of a post page. The scripts are assets/js/post-*.js (extend_head.html loads them as one file).
+ */
+
+/* ---------- Table of contents beside the text, on a wide screen ---------- */
+/* The text column is 720px wide and is in the centre. The table of contents needs 250px + 32px at its right.
+   Keep this width the same as the media query in assets/js/post-toc.js. */
+@media screen and (min-width: 1340px) {
+    .post-single > details.toc {
+        /* A float with a negative margin of its full width takes no space in the text column. */
+        float: right;
+        position: sticky;
+        top: 24px;
+        width: 250px;
+        margin: 0 -282px 0 0;
+        /* The box ends above the "go to top" button. */
+        max-height: calc(100vh - 160px);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        font-size: 14px;
+        line-height: 1.5;
+        background: none;
+        border: 0;
+        border-left: 1px solid var(--border);
+        border-radius: 0;
+    }
+
+    [data-theme="dark"] .post-single > details.toc {
+        background: none;
+    }
+
+    .post-single > details.toc summary {
+        padding: 0 0 6px 14px;
+        font-size: 13px;
+        color: var(--secondary);
+    }
+
+    .post-single > details.toc .inner {
+        margin: 0;
+        padding: 0;
+    }
+
+    .post-single > details.toc ul {
+        list-style: none;
+    }
+
+    .post-single > details.toc ul ul {
+        margin-left: 12px;
+    }
+
+    .post-single > details.toc a {
+        display: block;
+        margin-left: -1px;               /* the mark lies on the border of the box */
+        padding: 3px 8px 3px 14px;
+        color: var(--secondary);
+        border-left: 2px solid transparent;
+        overflow-wrap: anywhere;
+    }
+
+    .post-single > details.toc ul ul a {
+        margin-left: -13px;
+        padding-left: 26px;
+    }
+
+    .post-single > details.toc ul ul ul a {
+        margin-left: -25px;
+        padding-left: 38px;
+    }
+
+    .post-single > details.toc a:hover {
+        color: var(--primary);
+    }
+
+    .post-single > details.toc a.toc-active {
+        font-weight: 500;
+        color: var(--primary);
+        border-left-color: var(--primary);
+    }
+
+    .post-single > details.toc a:focus-visible {
+        outline: 2px solid var(--primary);
+        outline-offset: -2px;
+    }
+}

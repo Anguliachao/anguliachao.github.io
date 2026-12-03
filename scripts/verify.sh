@@ -380,6 +380,12 @@ elif want and complete and all(p["date"] for p in posts):
     if not first or first[0]["date"] != newest:
         faults.append("the first recent post on the home page is not the newest post")
 
+# Post scripts: each blog post loads the joined file assets/js/post-*.js, and the file is in the build.
+for post in posts:
+    script = re.search(r'src="?(/js/post\.min\.[0-9a-f]+\.js)', post["html"])
+    if not script or not os.path.isfile("public" + script.group(1)):
+        faults.append("no post script in " + post["url"])
+
 print("%d|%s" % (len(posts), "; ".join(faults)))
 PY
 )" || problems="the Python part of this check failed"
