@@ -1,0 +1,62 @@
+{{- /*
+    Mermaid diagrams. extend_head.html calls this partial only on a page that has a mermaid code block.
+    The library comes from jsDelivr as an ES module. It loads the code of each diagram type when it needs it,
+    thus an integrity hash for the full library is not possible. The version is exact, thus the files do not change.
+    To change the version, change $mermaidVersion here and in docs/DESIGN.md.
+*/ -}}
+{{- $mermaidVersion := "12.4.1" -}}
+<script type="module">
+    import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@{{ $mermaidVersion }}/dist/mermaid.esm.min.mjs";
+
+    const root = document.documentElement;
+    const blocks = Array.from(document.querySelectorAll("pre.mermaid"));
+    blocks.forEach((block) => { block.dataset.source = block.textContent; });
+
+    // The site theme is the data-theme attribute of <html>. "auto" follows the system.
+    function siteTheme() {
+        let mode = root.dataset.theme;
+        if (mode !== "dark" && mode !== "light") {
+            mode = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        return mode;
+    }
+
+    let drawn = "";
+    let busy = false;
+    async function draw() {
+        // One drawing at a time. If the theme changes during a drawing, the end of the drawing starts a new one.
+        if (busy) return;
+        const mode = siteTheme();
+        if (mode === drawn) return;
+        busy = true;
+        drawn = mode;
+        mermaid.initialize({
+            startOnLoad: false,
+            securityLevel: "strict",
+            theme: mode === "dark" ? "dark" : "default",
+            // The block is a <pre> element with a fixed-width font. The diagram uses the font of the page.
+            fontFamily: window.getComputedStyle(document.body).fontFamily
+        });
+        // Mermaid replaces the text of a block with an SVG. Put the source text back before each drawing.
+        blocks.forEach((block) => {
+            block.removeAttribute("data-processed");
+            block.textContent = block.dataset.source;
+        });
+        try {
+            await mermaid.run({ nodes: blocks, suppressErrors: true });
+        } catch (error) { /* Mermaid shows an error picture in the place of a diagram with a syntax error */ }
+        // A diagram becomes smaller on a narrow screen, but not smaller than 75% of its size. Then its box scrolls.
+        blocks.forEach((block) => {
+            const svg = block.querySelector("svg");
+            const width = svg ? parseFloat(svg.style.maxWidth) : NaN;
+            if (width > 0) svg.style.minWidth = Math.round(width * 0.75) + "px";
+        });
+        busy = false;
+        draw();
+    }
+
+    draw();
+    // The theme toggle changes the data-theme attribute and sends no event.
+    new MutationObserver(draw).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
+    window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", draw);
+</script>

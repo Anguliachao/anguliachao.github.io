@@ -1,0 +1,7 @@
+{{- /*
+    A code block with the language "mermaid" is a diagram. The browser draws it (layouts/_partials/mermaid.html).
+    The "hasMermaid" flag in the page store makes extend_head.html load the Mermaid library on this page only.
+    Without JavaScript, the page shows the source text of the diagram.
+*/ -}}
+{{- .Page.Store.Set "hasMermaid" true -}}
+<pre class="mermaid">{{ .Inner | htmlEscape | safeHTML }}</pre>

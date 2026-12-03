@@ -60,6 +60,7 @@ There is no backend and no database. All content is Markdown, YAML, and images i
 - `layouts/baseof.html`, `layouts/404.html`, `assets/js/cite.js`, `scripts/og-card.html`: see the override table in `docs/DESIGN.md`, section 2.
 - `layouts/_partials/home_recent_posts.html`: "Recent Posts" section of the home page.
 - `assets/js/post-*.js`, `assets/css/extended/post.css`: reading aids of a post page. `extend_head.html` loads the scripts as one file.
+- `layouts/_markup/render-codeblock-mermaid.html`, `layouts/_partials/mermaid.html`: Mermaid diagrams. The Mermaid version is in `mermaid.html`.
 - `docs/DESIGN.md`: how the site works now. Read it before a change to structure, layout, or configuration.
 - `docs/PLAN.md`: plan, decision log, and review results of the initial build. This is an archive. Do not update it after the initial build.
 

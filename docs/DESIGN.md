@@ -15,7 +15,7 @@ If you change the architecture, a theme override, a custom parameter, or the con
 - The browser of a visitor loads these external resources:
   - giscus (`giscus.app`) loads the comment area of a blog post.
   - Umami (`cloud.umami.is`) loads the analytics script.
-  - jsDelivr (`cdn.jsdelivr.net`) supplies the KaTeX stylesheet for pages with math.
+  - jsDelivr (`cdn.jsdelivr.net`) supplies the KaTeX stylesheet for pages with math, and the Mermaid library for pages with a diagram.
   - Shields.io (`img.shields.io`) supplies the star badge of a publication. The patch adds the badge if `code` is a github.com URL.
   - The statistics board on the home page reads data from the Umami share API (`cloud.umami.is/analytics/us/api`).
   - A project page with `embed` loads that URL in an iframe. The placeholder project loads OpenStreetMap.
@@ -49,7 +49,7 @@ The patch uses the old name `layouts/partials`. Hugo treats the two names as the
 | `layouts/_partials/stats_board.html` | New. `footer.html` calls it on the home page only. | Markup of the statistics board. The home page template is in the patch, thus the board attaches to the footer partial. |
 | `assets/js/stats-board.js` | New. | It reads the Umami share API, draws the three panels as SVG, and keeps the board hidden if a request fails. |
 | `assets/js/cite.js` | New. `extend_head.html` loads it on the home page and the publication list. | It adds a "Cite" button to each publication card that has a BibTeX entry. The cards are in the patch, thus a script adds the button. |
-| `layouts/_partials/extend_head.html` | Overrides the empty PaperMod hook. | It loads the KaTeX stylesheet on pages with math. It calls `analytics.html`. It writes the BibTeX data and loads `cite.js` on the home page and the publication list. It writes the site verification tag. It loads the post scripts on blog posts and project pages. |
+| `layouts/_partials/extend_head.html` | Overrides the empty PaperMod hook. | It loads the KaTeX stylesheet on pages with math. It calls `analytics.html`. It writes the BibTeX data and loads `cite.js` on the home page and the publication list. It writes the site verification tag. It loads the post scripts on blog posts and project pages. It calls `mermaid.html` on pages with a diagram. |
 | `assets/js/post-toc.js` | New. `extend_head.html` joins the files `assets/js/post-*.js` to one file and loads it on blog posts and project pages. | On a wide screen it opens the table of contents and marks the link of the current section. |
 | `layouts/_partials/comments.html` | Overrides the empty PaperMod partial. | It loads giscus with an inline script. A `MutationObserver` keeps the comment theme the same as the site theme. |
 | `layouts/_partials/extend_post_content.html` | Overrides the empty PaperMod hook. | Citation section at the end of a blog post: a text citation and a BibTeX entry, made from the title, the date, and the URL. |
@@ -57,6 +57,8 @@ The patch uses the old name `layouts/partials`. Hugo treats the two names as the
 | `layouts/_partials/analytics/umami.html` | New. | Umami script. It renders nothing if `websiteId` is empty. |
 | `layouts/_partials/analytics/baidu.html` | New. | Baidu Tongji script. It renders nothing if `id` is empty. |
 | `layouts/_markup/render-passthrough.html` | New. | It renders math at build time with `transform.ToMath`. It sets the `hasMath` flag in the page store. |
+| `layouts/_markup/render-codeblock-mermaid.html` | New. | A code block with the language `mermaid` becomes `<pre class="mermaid">`. It sets the `hasMermaid` flag in the page store. |
+| `layouts/_partials/mermaid.html` | New. `extend_head.html` calls it on a page with the `hasMermaid` flag. | It loads the Mermaid library from jsDelivr and draws the diagrams. It draws them again when the site theme changes. |
 | `layouts/_markup/render-link.html` | Overrides `render-link.html` of the patch. | The patch file adds white space in each link. An external link opens in a new tab. |
 | `layouts/_markup/render-image.html` | Overrides `render-image.html` of PaperMod. | An image that is alone in a paragraph and has a title becomes a figure with a caption. |
 | `layouts/projects/list.html` | New. Hugo uses it for the `projects` section and not PaperMod `list.html`. | Card grid, sorted by `weight`, then by `date` (newest first). |
@@ -74,7 +76,7 @@ The patch uses the old name `layouts/partials`. Hugo treats the two names as the
 | `assets/css/extended/cjk.css` | New. | Fonts, line height, and justification for a page with `lang="zh-CN"`. Style of the mark "中文". |
 | `assets/css/extended/stats-board.css` | New. | Style of the statistics board. |
 | `assets/js/post-zoom.js` | New. Part of the post script file. | A click on an image in the text of a post or a project page opens the image in a dialog. |
-| `assets/css/extended/post.css` | New. | Reading aids of a post page. On a screen of 1340 px or more, the table of contents is beside the text. Style of the image zoom dialog. |
+| `assets/css/extended/post.css` | New. | Reading aids of a post page. On a screen of 1340 px or more, the table of contents is beside the text. Style of the image zoom dialog. Box of a Mermaid diagram. |
 | `assets/css/extended/projects.css` | New. | Card grid, link buttons, and the iframe box. |
 
 The site does not override `index_profile_academic.html` of the patch (see section 9).
@@ -235,6 +237,14 @@ All custom parameters are in `config.yml`.
 - `extend_head.html` adds the stylesheet from jsDelivr only if the page has the `hasMath` flag.
 - The version and the integrity hash are in `extend_head.html` (see section 9).
 
+### Mermaid diagrams
+
+- A code block with the language `mermaid` in a post is a diagram. The browser draws it. The build does not.
+- `layouts/_partials/mermaid.html` loads Mermaid `12.4.1` as an ES module from jsDelivr, only on a page with a diagram.
+- The diagram uses the Mermaid theme `default` in light mode and `dark` in dark mode.
+- On a narrow screen a diagram becomes smaller, to 75% of its size at most. Then its box scrolls.
+- Without JavaScript or without a connection to jsDelivr, the page shows the source text of the diagram.
+
 ### Search engines and share cards
 
 - PaperMod writes the description, the canonical URL, Open Graph tags, and X card tags in a production build.
@@ -355,7 +365,7 @@ The script deletes only the two literal paths `public` and `.verify-tmp`. It doe
 | 9 | Stats board | The board markup is on the home page only. The home page loads the board script. A build with an empty `shareId` has no board. `static/data/world-map.json` has a correct structure. |
 | 10 | Extras | If a publication has `bibtex`, the home page and the publication list have the BibTeX data and the cite script. No two publications have the same title. Each blog post in the build has the citation section, unless it sets `cite: false`. The share card image is in the build, and the home page and the blog posts have `og:image`. `404.html` is the site page. |
 | 11 | Chinese posts | A post with `lang: zh` has `<html lang="zh-CN">`, the mark, and the tag `中文`. Other posts have no mark. If the build has a Chinese post, the blog list has the mark and `/tags/中文/` exists. |
-| 12 | Post features | The home page lists the newest blog posts in "Recent Posts". The number is `params.homeRecentPosts`. Each blog post loads the post script file. |
+| 12 | Post features | The home page lists the newest blog posts in "Recent Posts". The number is `params.homeRecentPosts`. Each blog post loads the post script file. A post with a `mermaid` code block has the diagram block and loads the Mermaid library. No other page loads the library. |
 
 `scripts/check_links.py` does not check external links.
 Check 4 and check 6 fail if you turn giscus or Umami off in `config.yml`. Update the check in the same change.
@@ -401,6 +411,9 @@ To add a check:
   1. Run `hugo env` and read the line `github.com/KaTeX/KaTeX`.
   2. If the version is different, change `$katexVersion` in `extend_head.html`.
   3. Change `$katexIntegrity` to the SHA-384 hash of the new `katex.min.css`.
+- The Mermaid version is in `layouts/_partials/mermaid.html` (`$mermaidVersion`). The script has no integrity hash.
+  Mermaid loads the code of each diagram type from more files, and a hash of the first file does not cover them.
+  The version is exact, and jsDelivr does not change the files of a published version.
 - The default branch of the patch repository is `exampleSite`. The submodule follows the branch `main`.
 - A publication, a news item, and the About text have no page of their own. The search page does not find them.
 - The search index (`/index.json`) contains blog posts and project pages.
@@ -412,6 +425,7 @@ The decisions of the initial build are in `docs/PLAN.md`.
 
 | Date | Decision | Reason |
 |---|---|---|
+| 2026-12-03 | Draw Mermaid diagrams in the browser with the ES module from jsDelivr, with an exact version and no integrity hash. | Hugo cannot draw Mermaid diagrams at build time, and the repository has no Node build chain. The one-file build of Mermaid is 5.7 MB. The ES module loads only the code of the diagram types on the page. |
 | 2026-12-03 | Put the table of contents beside the text with CSS and a script. Do not override `toc.html` of PaperMod. | One more copy of a PaperMod file needs a comparison after each PaperMod update. The CSS and the script fail safely: the table of contents then stays above the text. |
 | 2026-12-03 | Put the "Recent Posts" section at the end of the home page, after the sections of the patch. | The home page template is in the patch, thus the site cannot put a section between two patch sections. The owner accepted this position. A script that moves the section makes the page jump. |
 | 2026-12-03 | Run `scripts/verify.sh` in the deployment workflow before the build. | A push with a fault must not replace the published site. |

@@ -157,6 +157,18 @@ An image has an alternative text and an optional caption.
 
 ![Line chart with two placeholder curves](/images/blog/placeholder-figure.svg "Figure 1. A placeholder chart with two curves.")
 
+## Diagrams
+
+A code block with the language `mermaid` becomes a diagram. The browser draws it with the Mermaid library.
+
+```mermaid
+flowchart LR
+    A[Low-resolution views] --> B[Feature extraction]
+    B --> C[Angular and spatial fusion]
+    C --> D[Upsampling]
+    D --> E[High-resolution views]
+```
+
 ## Footnotes
 
 The footnote text can be anywhere in the file. Hugo collects all footnotes at the end of the post.

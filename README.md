@@ -253,6 +253,13 @@ Hugo renders math when it builds the site. The browser needs no math script.
 
 Example: `![Alternative text](/images/blog/figure.png "Caption text")`
 
+### Diagrams
+
+- To add a diagram, write a code block with the language `mermaid`. The syntax is on https://mermaid.js.org/.
+- The browser draws the diagram. It needs JavaScript and a connection to `cdn.jsdelivr.net`.
+- `content/blog/posts/markdown-and-math-showcase.md` has an example.
+- If a diagram has a syntax error, the page shows an error picture in its place. The build does not fail.
+
 ### Image zoom
 
 - A click on an image in a post opens the image in a large view. A second click shows it at full size, if that is larger.

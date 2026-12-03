@@ -386,6 +386,37 @@ for post in posts:
     if not script or not os.path.isfile("public" + script.group(1)):
         faults.append("no post script in " + post["url"])
 
+# Mermaid: a post with a mermaid code block has the diagram block and loads the library.
+# A page loads the library only if it has a diagram block.
+def has_mermaid(body):
+    """True if the text has a code block with the language "mermaid" that is not in a different code block."""
+    fence = None   # the character and the length of the mark of the open code block
+    for line in body.splitlines():
+        # \x60 is the backtick. A backtick in this text breaks the shell parser of bash 3.2 (macOS).
+        found = re.match(r" {0,3}(\x60{3,}|~{3,})[ \t]*([^\s\x60]*)", line)
+        if not found:
+            continue
+        mark, info = found.group(1), found.group(2)
+        if fence is None:
+            if info.lower() == "mermaid":
+                return True
+            fence = (mark[0], len(mark))
+        elif mark[0] == fence[0] and len(mark) >= fence[1] and not info:
+            fence = None
+    return False
+
+for post in posts:
+    block = bool(re.search(r'<pre class="?mermaid', post["html"]))
+    library = "mermaid.esm.min.mjs" in post["html"]
+    if has_mermaid(post["body"]) and not (block and library):
+        faults.append("mermaid block=%s library=%s in %s, want both" % (block, library, post["url"]))
+for folder, _, files in os.walk("public"):
+    for name in files:
+        if name.endswith(".html"):
+            html = read(os.path.join(folder, name))
+            if ("mermaid.esm.min.mjs" in html) != bool(re.search(r'<pre class="?mermaid', html)):
+                faults.append("Mermaid library and diagram block do not agree in " + os.path.join(folder, name))
+
 print("%d|%s" % (len(posts), "; ".join(faults)))
 PY
 )" || problems="the Python part of this check failed"
