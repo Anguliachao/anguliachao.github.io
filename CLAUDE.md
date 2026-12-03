@@ -20,7 +20,7 @@ There is no backend and no database. All content is Markdown, YAML, and images i
 - Languages: Go templates (`layouts/`), Markdown (`content/`), YAML (`config.yml` and front matter), CSS (`assets/css/extended/`), and a small amount of plain JavaScript.
 - Do not add a Node build chain or npm dependencies. Install temporary tools (for example, Playwright) in a temporary directory outside the repository.
 - Deployment: `.github/workflows/deploy.yml` (GitHub Actions). A push to `main` builds and publishes the site.
-- `HUGO_VERSION` in the workflow pins the Hugo version. Keep it the same as the local version.
+- `HUGO_VERSION` in `deploy.yml` and in `links.yml` pins the Hugo version. Keep the two values the same as the local version.
 - The KaTeX stylesheet version in `layouts/_partials/extend_head.html` must match the KaTeX version that `hugo env` prints.
 
 ## Commands
@@ -31,6 +31,7 @@ There is no backend and no database. All content is Markdown, YAML, and images i
 - Get themes: `git submodule update --init --recursive`
 - Show the theme pins: `git submodule status`
 - Verify the site: `scripts/verify.sh` (prints one PASS or FAIL line for each check, and a summary)
+- Check external links (uses the network): `hugo --gc --minify`, then `python3 scripts/check_external_links.py public`
 - Test the SSH connection: `ssh -T git@github-personal` (expected output contains `Hi Anguliachao!`)
 - Check the latest deployment (public API, no login):
   `curl -s "https://api.github.com/repos/Anguliachao/anguliachao.github.io/actions/runs?per_page=3"`
@@ -52,6 +53,7 @@ There is no backend and no database. All content is Markdown, YAML, and images i
   - `static/images/`: images for blog posts and projects. Refer to them as `/images/...`.
   - `static/demos/<name>/`: front-end demos. The URL is `/demos/<name>/`.
 - `scripts/verify.sh` and `scripts/check_links.py`: checks of the built site.
+- `scripts/check_external_links.py` and `.github/workflows/links.yml`: weekly check of external links. It does not block a deployment.
 - `.pages.yml`: Pages CMS configuration. Keep its fields the same as the archetypes.
 - `.github/workflows/deploy.yml`: build and deployment workflow.
 - `README.md`: instructions for the site owner.

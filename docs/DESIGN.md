@@ -12,6 +12,7 @@ If you change the architecture, a theme override, a custom parameter, or the con
 - The theme order in `config.yml` is `[PaperMod-academic-patch, hugo-PaperMod]`.
 - Hugo looks for a file first in the repository, then in the patch, then in PaperMod.
 - GitHub Actions builds the site after each push to `main`. GitHub Pages serves the result.
+- A second workflow checks the external links of the site one time each week.
 - The browser of a visitor loads these external resources:
   - giscus (`giscus.app`) loads the comment area of a blog post.
   - Umami (`cloud.umami.is`) loads the analytics script.
@@ -349,6 +350,23 @@ Version pins:
   If a check fails, the workflow stops. GitHub Pages then keeps the last published version.
 - If you turn off comments, analytics, or the statistics board, change the related check in the same change.
   If you do not, the check fails and the workflow does not publish the site.
+
+### Weekly check of external links
+
+`.github/workflows/links.yml` runs each Monday at 01:00 UTC (09:00 in Singapore) and on a manual start.
+It does not publish the site.
+
+1. Checkout the repository with the theme submodules.
+2. Download Hugo `HUGO_VERSION` and build the site.
+3. Run `python3 scripts/check_external_links.py public`. The output goes to the summary of the run.
+
+- The script requests each external link of the build. It tries a link 3 times.
+- `BROKEN`: status 404 or 410, or a host name that does not exist. The run fails.
+- `NOT CHECKED`: the server refused the request, had an error, did not answer, or has a certificate that Python cannot verify.
+  The run does not fail for these links.
+- GitHub sends an email to the repository owner if a scheduled run fails.
+- `HUGO_VERSION` is in `deploy.yml` and in `links.yml`. Keep the two values the same. Check 13 compares them.
+
 ## 7. Visual design
 
 | To change | File |
@@ -400,8 +418,9 @@ The script deletes only the two literal paths `public` and `.verify-tmp`. It doe
 | 10 | Extras | If a publication has `bibtex`, the home page and the publication list have the BibTeX data and the cite script. No two publications have the same title. Each blog post in the build has the citation section, unless it sets `cite: false`. The share card image is in the build, and the home page and the blog posts have `og:image`. `404.html` is the site page. |
 | 11 | Chinese posts | A post with `lang: zh` has `<html lang="zh-CN">`, the mark, and the tag `中文`. Other posts have no mark. If the build has a Chinese post, the blog list has the mark and `/tags/中文/` exists. |
 | 12 | Post features | The home page lists the newest blog posts in "Recent Posts". The number is `params.homeRecentPosts`. Each blog post loads the post script file. A post with a `mermaid` code block has the diagram block and loads the Mermaid library. No other page loads the library. In a series of 2 or more parts, each part has the series box with the correct numbers, the series links, and a link to an existing series page. A post that is not in such a series has no box. A post shows the "updated" text if the day of `lastmod` is after the day of `date`, and not in other cases. Each link in "Related posts" is a different blog post in the build. The settings of the view count are on each blog post and on no other page, and not in a build with an empty `shareId`. |
+| 13 | Tools | `scripts/check_external_links.py --list` finds one or more external links in the build. It does not use the network. `deploy.yml` and `links.yml` have the same `HUGO_VERSION`. |
 
-`scripts/check_links.py` does not check external links.
+`scripts/check_links.py` does not check external links. `scripts/check_external_links.py` checks them one time each week (see section 6).
 Check 4 and check 6 fail if you turn giscus or Umami off in `config.yml`. Update the check in the same change.
 
 To add a check:
@@ -452,6 +471,10 @@ To add a check:
 - The Mermaid version is in `layouts/_partials/mermaid.html` (`$mermaidVersion`). The script has no integrity hash.
   Mermaid loads the code of each diagram type from more files, and a hash of the first file does not cover them.
   The version is exact, and jsDelivr does not change the files of a published version.
+- GitHub stops a scheduled workflow after 60 days with no activity in the repository. GitHub sends an email before that.
+  To start the weekly link check again, open the workflow on the Actions tab and select "Enable workflow".
+- The weekly link check cannot test a site that refuses automatic requests. Such a link is `NOT CHECKED`.
+  The check does not test the Mermaid library URL, because that URL is in a script and not in a link.
 - The default branch of the patch repository is `exampleSite`. The submodule follows the branch `main`.
 - A publication, a news item, and the About text have no page of their own. The search page does not find them.
 - The search index (`/index.json`) contains blog posts and project pages.
@@ -463,6 +486,7 @@ The decisions of the initial build are in `docs/PLAN.md`.
 
 | Date | Decision | Reason |
 |---|---|---|
+| 2026-12-03 | Check external links one time each week in a separate workflow, with a script that uses only the Python standard library. Fail only for links that are surely broken. | An external link can break at any time, not only at a push. A check in the deployment workflow would stop a deployment because of a different site. Many sites refuse automatic requests, thus a refusal is not a fault. |
 | 2026-12-03 | Show the view count of a blog post as "16 views". A note that the page draws says "Page views in the last 6 months". | The free Umami plan keeps data for 6 months, thus a total is not possible. The owner selected the short text. The note was the `title` text of the browser at first. It did not show in Safari in the check by the owner, and a `title` text does not show on a touch screen. |
 | 2026-12-03 | Take the "updated" date of a post from `lastmod` in the front matter, not from git (`enableGitInfo`). | With git dates, each small correction and each change of front matter by a tool shows the post as updated. The owner decides when a change is an update. |
 | 2026-12-03 | Make `series` a Hugo taxonomy. Show the series box before the text with a site copy of PaperMod `single.html` for the blog section. | A taxonomy gives each series a list page with no more code. A reader who opens part 2 from a search engine must see at the start that there is a part 1. PaperMod has no hook before the text. |

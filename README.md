@@ -396,6 +396,19 @@ To verify the site in Google Search Console:
 The script builds the site into `public/` and checks the result. It does not use the network.
 If a line starts with `FAIL`, correct the problem before you publish.
 
+## Weekly check of external links
+
+GitHub checks the external links of the site each Monday (workflow "Check external links").
+
+- If a link is broken, the run fails and GitHub sends you an email.
+- To see the result, open https://github.com/Anguliachao/anguliachao.github.io/actions/workflows/links.yml and open the newest run.
+  The summary of the run lists the links that are `BROKEN` and the links that are `NOT CHECKED`.
+- `BROKEN`: the page does not exist. Correct or remove the link in the content file, then publish.
+- `NOT CHECKED`: the server gave no result. Many sites refuse automatic requests. Open the link in a browser if you are not sure.
+- To start a check at any time, open the workflow page and select "Run workflow".
+- To run the check on your computer: run `hugo --gc --minify`, then `python3 scripts/check_external_links.py public`.
+- GitHub stops the weekly schedule after 60 days with no change in the repository. To start it again, open the workflow page and select "Enable workflow".
+
 ## Publish
 
 A push to `main` publishes the site.

@@ -501,6 +501,23 @@ PY
   fi
 }
 
+check_tools() {
+  # The external link check (scripts/check_external_links.py) runs one time each week in .github/workflows/links.yml.
+  # This check does not use the network: it makes sure that the script finds the links of the build,
+  # and that the two workflows use the same Hugo version.
+  local count deploy links
+  count="$(python3 scripts/check_external_links.py public --list 2>/dev/null | tail -1 | grep -oE '^[0-9]+' || true)"
+  deploy="$(sed -nE 's/^[[:space:]]+HUGO_VERSION:[[:space:]]*([^[:space:]]+).*/\1/p' .github/workflows/deploy.yml | head -1)"
+  links="$(sed -nE 's/^[[:space:]]+HUGO_VERSION:[[:space:]]*([^[:space:]]+).*/\1/p' .github/workflows/links.yml | head -1)"
+  if [ -z "$count" ] || [ "$count" -lt 1 ]; then
+    fail "13 tools: the external link script finds no links in the build"
+  elif [ -z "$deploy" ] || [ "$deploy" != "$links" ]; then
+    fail "13 tools: HUGO_VERSION is '$deploy' in deploy.yml and '$links' in links.yml"
+  else
+    pass "13 tools: the external link script finds $count links, the workflows use one Hugo version"
+  fi
+}
+
 check_build
 check_pages
 check_links
@@ -513,6 +530,7 @@ check_stats_board
 check_extras
 check_chinese
 check_posts
+check_tools
 
 echo "----"
 echo "SUMMARY  $PASSED passed, $FAILED failed"
