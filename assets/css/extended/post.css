@@ -218,3 +218,113 @@ html:has(.zoom-dialog[open]) {
 .post-content pre.mermaid svg {
     height: auto;
 }
+
+/* ---------- Series (layouts/_partials/series.html, extend_post_content.html) ---------- */
+/* The box before the text. It looks the same as the PaperMod table of contents. */
+details.post-series {
+    margin-bottom: var(--content-gap);
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+}
+
+[data-theme="dark"] details.post-series {
+    background: var(--entry);
+}
+
+details.post-series summary {
+    /* A second line of the text starts below the first word, not below the marker. */
+    padding: 0.3rem 1.2rem 0.3rem calc(1.2rem + 1.3em);
+    text-indent: -1.3em;
+    border-radius: var(--radius);
+}
+
+.post-series-name {
+    font-weight: 700;
+}
+
+.post-series-all {
+    display: inline-block;
+    margin-top: 4px;
+    font-size: 14px;
+    color: var(--secondary);
+    text-decoration: underline;
+    text-underline-offset: 0.2rem;
+}
+
+details.post-series ol {
+    margin: 0;
+    padding-left: 1.2em;
+}
+
+details.post-series li {
+    padding: 4px 0;
+}
+
+details.post-series li a {
+    text-decoration: underline;
+    text-underline-offset: 0.2rem;
+}
+
+details.post-series a:hover {
+    opacity: 0.8;
+}
+
+.post-series-current {
+    font-weight: 600;
+}
+
+details.post-series summary:focus-visible,
+details.post-series a:focus-visible,
+.post-series-nav a:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+
+/* The links at the end of the post. */
+.post-series-nav {
+    display: flex;
+    gap: 12px;
+    margin: var(--content-gap) 0;
+}
+
+.post-series-nav a {
+    display: flex;
+    flex: 1 1 50%;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+}
+
+.post-series-nav a.next {
+    margin-left: auto;
+    text-align: right;
+}
+
+.post-series-nav a:hover {
+    background: var(--entry);
+    border-color: var(--secondary);
+}
+
+.post-series-nav-label {
+    font-size: 13px;
+    color: var(--secondary);
+}
+
+.post-series-nav-title {
+    font-weight: 500;
+    overflow-wrap: anywhere;
+}
+
+@media screen and (max-width: 600px) {
+    .post-series-nav {
+        flex-direction: column;
+    }
+
+    .post-series-nav a.next {
+        margin-left: 0;
+    }
+}

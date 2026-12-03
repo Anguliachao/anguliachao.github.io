@@ -15,8 +15,10 @@ buildExpired: false
 pagination:
   pagerSize: 10
 
+# `series` joins blog posts to a series (front matter `series: "Name"`). Each series has a page at /series/<name>/.
 taxonomies:
   tag: tags
+  series: series
 
 # The home page needs JSON output for the search index.
 outputs:

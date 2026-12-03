@@ -4,6 +4,7 @@ date: 2026-10-08
 draft: false
 author: "Your Name"
 tags: ["meta", "markdown"]
+series: "Writing on this site"
 summary: "A short placeholder post that opens this blog and says what to expect from it."
 ShowToc: true
 TocOpen: false

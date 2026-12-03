@@ -1,0 +1,34 @@
+{{- /*
+    Series box of a blog post. layouts/blog/single.html calls it before the text of the post.
+    A post is in a series if its front matter has `series: "Name"`. `series` is a taxonomy (config.yml),
+    thus each series also has a list page at /series/<name>/.
+    The parts are the blog posts of the series, oldest first. The box shows only if the series has 2 or more parts.
+    extend_post_content.html has the "previous" and "next" links of the series at the end of the post.
+*/ -}}
+{{- $page := . -}}
+{{- /* The name as the author wrote it. Hugo changes the letter case in the title of the series page. */ -}}
+{{- $name := index (slice | append .Params.series) 0 -}}
+{{- with index (.GetTerms "series") 0 -}}
+{{- $parts := (where .Pages "Section" "blog").ByDate -}}
+{{- if gt (len $parts) 1 -}}
+{{- $number := 0 -}}
+{{- range $i, $part := $parts }}{{ if eq $part $page }}{{ $number = add $i 1 }}{{ end }}{{ end }}
+<details class="post-series">
+    <summary>
+        <span class="title">Part {{ $number }} of {{ len $parts }} in the series <span class="post-series-name">{{ $name | default .Title }}</span></span>
+    </summary>
+    <div class="inner">
+        <ol>
+            {{- range $parts }}
+            {{- if eq . $page }}
+            <li aria-current="page"><span class="post-series-current">{{ .Title }}</span> (this post)</li>
+            {{- else }}
+            <li><a href="{{ .RelPermalink }}"{{ if eq .Params.lang "zh" }} lang="zh-CN"{{ end }}>{{ .Title }}</a></li>
+            {{- end }}
+            {{- end }}
+        </ol>
+        <a class="post-series-all" href="{{ .RelPermalink }}">Series page</a>
+    </div>
+</details>
+{{- end -}}
+{{- end -}}

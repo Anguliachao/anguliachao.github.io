@@ -73,6 +73,7 @@ You can add, edit, or delete a blog post in three ways.
 | `draft` | `true` keeps the post unpublished. Set `false` to publish it. |
 | `author` | Author name below the title. |
 | `tags` | List of tags, for example `["math", "tools"]`. |
+| `series` | Name of a series, for example `"Light field notes"`. Leave it empty for a post that is not in a series. |
 | `summary` | Text for the blog list. If it is empty, Hugo uses the start of the post. |
 | `ShowToc` | `true` shows the table of contents. |
 | `TocOpen` | `true` opens the table of contents by default. |
@@ -118,6 +119,16 @@ Upload images in "Media". `.pages.yml` defines the collections and the fields.
 Pages CMS cannot edit `config.yml`.
 
 After a change in the GitHub web editor or in Pages CMS, run `git pull` in the local copy.
+
+### A series of posts
+
+1. Select a name for the series, for example `Light field notes`.
+2. Put `series: "Light field notes"` in the front matter of each post of the series. Use the same name in each post.
+3. Make sure that the dates of the posts are in the sequence of the parts. The oldest post is part 1.
+
+- A series with 2 or more published posts shows a box at the start of each post, and links to the previous part and the next part at the end.
+- Each series has a page at `/series/<name>/`. The box has a link to it.
+- The two English placeholder posts are the series "Writing on this site".
 
 ### Table of contents
 

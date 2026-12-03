@@ -417,6 +417,33 @@ for folder, _, files in os.walk("public"):
             if ("mermaid.esm.min.mjs" in html) != bool(re.search(r'<pre class="?mermaid', html)):
                 faults.append("Mermaid library and diagram block do not agree in " + os.path.join(folder, name))
 
+# Series: the posts with the same "series" value are one series. With 2 or more parts, each part has the series box
+# with its number and the number of parts, and a link to the series page. A post that is not in a series has no box.
+groups = {}
+for post in posts:
+    # Hugo makes one series of names that differ only in letter case, spaces, or punctuation.
+    post["series"] = re.sub(r"[^\w]+", "-", (value(post["matter"], "series") or "").lower()).strip("-")
+    if post["series"]:
+        groups.setdefault(post["series"], []).append(post)
+for post in posts if complete else []:
+    parts = sorted(groups.get(post["series"], []), key=lambda p: p["date"])
+    box = re.search(r"Part (\d+) of (\d+) in the series", post["html"])
+    if len(parts) < 2:
+        if box:
+            faults.append("series box in " + post["url"] + ", but the post is not in a series of 2 or more parts")
+        continue
+    dates = [p["date"] for p in parts]
+    number = parts.index(post) + 1 if all(dates) and len(set(dates)) == len(dates) else None   # no test of the number if two dates are equal
+    if not box or int(box.group(2)) != len(parts) or (number and int(box.group(1)) != number):
+        faults.append("wrong series box in " + post["url"])
+        continue
+    link = re.search(r'post-series-all"? href="?([^" >]+)', post["html"])
+    target = unquote(link.group(1)).strip("/") if link else ""
+    if not target or not os.path.isfile(os.path.join("public", target, "index.html")):
+        faults.append("no series page for " + post["url"])
+    if "post-series-nav" not in post["html"]:
+        faults.append("no series links at the end of " + post["url"])
+
 print("%d|%s" % (len(posts), "; ".join(faults)))
 PY
 )" || problems="the Python part of this check failed"

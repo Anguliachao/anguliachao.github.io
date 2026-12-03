@@ -32,6 +32,10 @@ content:
       - { name: draft, label: Draft (not published), type: boolean, default: true }
       - { name: author, label: Author, type: string, default: Angulia Yang }
       - { name: tags, label: Tags, type: string, list: true }
+      - name: series
+        label: Series
+        type: string
+        description: Name of a series. Posts with the same name are one series, sorted by date. Leave it empty for a post that is not in a series.
       - name: summary
         label: Summary
         type: text

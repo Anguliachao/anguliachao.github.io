@@ -4,6 +4,7 @@ date: 2026-11-12
 draft: false
 author: "Your Name"
 tags: ["markdown", "math", "code"]
+series: "Writing on this site"
 summary: "A placeholder post that shows the elements a post can contain: headings, lists, tables, code, math, images, and footnotes."
 ShowToc: true
 TocOpen: false
