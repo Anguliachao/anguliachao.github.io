@@ -52,7 +52,7 @@ The patch uses the old name `layouts/partials`. Hugo treats the two names as the
 | `layouts/_partials/extend_head.html` | Overrides the empty PaperMod hook. | It loads the KaTeX stylesheet on pages with math. It calls `analytics.html`. It writes the BibTeX data and loads `cite.js` on the home page and the publication list. It writes the site verification tag. It loads the post scripts on blog posts and project pages. It calls `mermaid.html` on pages with a diagram. |
 | `assets/js/post-toc.js` | New. `extend_head.html` joins the files `assets/js/post-*.js` to one file and loads it on blog posts and project pages. | On a wide screen it opens the table of contents and marks the link of the current section. |
 | `layouts/_partials/comments.html` | Overrides the empty PaperMod partial. | It loads giscus with an inline script. A `MutationObserver` keeps the comment theme the same as the site theme. |
-| `layouts/_partials/extend_post_content.html` | Overrides the empty PaperMod hook. | End of a blog post. Links to the previous part and the next part of a series. Citation section: a text citation and a BibTeX entry, made from the title, the date, and the URL. |
+| `layouts/_partials/extend_post_content.html` | Overrides the empty PaperMod hook. | End of a blog post. Links to the previous part and the next part of a series. Citation section: a text citation and a BibTeX entry, made from the title, the date, and the URL. "Related posts": up to 3 blog posts with tags in common. |
 | `layouts/blog/single.html` | New. Hugo uses it for the `blog` section and not PaperMod `single.html`. Copy of the PaperMod file with one addition. | It calls `series.html` between the table of contents and the text. PaperMod has no hook at this position. |
 | `layouts/_partials/series.html` | New. `layouts/blog/single.html` calls it. | Series box of a post: the number of the part, and a list of all parts of the series. |
 | `layouts/_partials/analytics.html` | New. | It calls one partial for each key in `params.analytics`, only in a production build. |
@@ -68,7 +68,7 @@ The patch uses the old name `layouts/partials`. Hugo treats the two names as the
 | `layouts/404.html` | Overrides `404.html` of PaperMod. | The PaperMod page shows only "404". The site page has a message and links to the home page, the blog, and the search page. |
 | `layouts/baseof.html` | Overrides `baseof.html` of PaperMod. Copy of the PaperMod file with two changes. | A page with `lang: zh` gets `<html lang="zh-CN">`. The home page gets the "Recent Posts" section after the main block. |
 | `layouts/_partials/home_recent_posts.html` | New. `baseof.html` calls it on the home page only. | "Recent Posts" section: date and title of the newest blog posts, and a link to the blog list. It uses the class names of the patch, thus it looks the same as "Latest News". |
-| `layouts/_partials/post_meta.html` | Overrides `post_meta.html` of PaperMod. Copy of the PaperMod file with one addition. | A post with `lang: zh` gets the mark "中文" before the date. The mark links to `/tags/中文/`. |
+| `layouts/_partials/post_meta.html` | Overrides `post_meta.html` of PaperMod. Copy of the PaperMod file with two additions. | A post with `lang: zh` gets the mark "中文" before the date. The mark links to `/tags/中文/`. A post with a later `lastmod` gets the text "(updated <date>)" after the date. |
 | `layouts/_partials/breadcrumbs.html` | Overrides `breadcrumbs.html` of PaperMod. Copy of the PaperMod file with one addition. | A blog post gets the link "All posts" above its title. A project page has the same type of link in `layouts/projects/single.html`. |
 | `assets/css/extended/custom.css` | Replaces `custom.css` of the patch (same file name). | The patch file styles the old header and makes blog pages 1072 px wide. The site file sets page widths and the menu for narrow screens. |
 | `assets/css/extended/site.css` | New. | `[data-theme="dark"]` rules, because the patch uses the old `.dark` class. Plain background for the home page, the publication list, and the news list. |
@@ -78,7 +78,7 @@ The patch uses the old name `layouts/partials`. Hugo treats the two names as the
 | `assets/css/extended/cjk.css` | New. | Fonts, line height, and justification for a page with `lang="zh-CN"`. Style of the mark "中文". |
 | `assets/css/extended/stats-board.css` | New. | Style of the statistics board. |
 | `assets/js/post-zoom.js` | New. Part of the post script file. | A click on an image in the text of a post or a project page opens the image in a dialog. |
-| `assets/css/extended/post.css` | New. | Reading aids of a post page. On a screen of 1340 px or more, the table of contents is beside the text. Style of the image zoom dialog. Box of a Mermaid diagram. Series box and series links. |
+| `assets/css/extended/post.css` | New. | Reading aids of a post page. On a screen of 1340 px or more, the table of contents is beside the text. Style of the image zoom dialog. Box of a Mermaid diagram. Series box and series links. "Updated" text and "Related posts" section. |
 | `assets/css/extended/projects.css` | New. | Card grid, link buttons, and the iframe box. |
 
 The site does not override `index_profile_academic.html` of the patch (see section 9).
@@ -95,6 +95,7 @@ If you change a field, change the archetype, `.pages.yml`, and this section.
 |---|---|---|
 | `title` | Yes | Title. |
 | `date` | Yes | Publication date. Hugo does not build a post with a future date. |
+| `lastmod` | No | Date of a later change. If its day is after the day of `date`, the post shows "(updated <date>)" after its date. Lists do not show it. |
 | `draft` | No | `true` keeps the post unpublished. The archetype sets `true`. |
 | `author` | No | Author name. The default is `params.author`. |
 | `tags` | No | List of tags. |
@@ -175,6 +176,7 @@ All custom parameters are in `config.yml`.
 | `params.statsBoard.apiBase` | Base URL of the Umami share API. The share URL redirects to a region path (`/analytics/us/`). Use that path. |
 | `params.statsBoard.shareUrl` | Target of the "Full statistics" link in the board. |
 | `params.statsBoard.timezone` | `Asia/Singapore`. A day in the board starts at 00:00 in this time zone. |
+| `related` | Rules for "Related posts": the index is `tags`, and newer posts count too. Hugo sorts the posts by the number of tags in common. |
 | `taxonomies.series` | `series` is a taxonomy, as `tags`. Hugo makes the page `/series/<name>/` for each series, and the list `/series/`. |
 | `params.comments` | Main switch for comments. A post can set `comments: false`. |
 | `params.images` | Default image of the social share card, a path below `static/`. PaperMod writes it to `og:image` and `twitter:image`. A post can set `cover.image`. |
@@ -381,7 +383,7 @@ The script deletes only the two literal paths `public` and `.verify-tmp`. It doe
 | 9 | Stats board | The board markup is on the home page only. The home page loads the board script. A build with an empty `shareId` has no board. `static/data/world-map.json` has a correct structure. |
 | 10 | Extras | If a publication has `bibtex`, the home page and the publication list have the BibTeX data and the cite script. No two publications have the same title. Each blog post in the build has the citation section, unless it sets `cite: false`. The share card image is in the build, and the home page and the blog posts have `og:image`. `404.html` is the site page. |
 | 11 | Chinese posts | A post with `lang: zh` has `<html lang="zh-CN">`, the mark, and the tag `中文`. Other posts have no mark. If the build has a Chinese post, the blog list has the mark and `/tags/中文/` exists. |
-| 12 | Post features | The home page lists the newest blog posts in "Recent Posts". The number is `params.homeRecentPosts`. Each blog post loads the post script file. A post with a `mermaid` code block has the diagram block and loads the Mermaid library. No other page loads the library. In a series of 2 or more parts, each part has the series box with the correct numbers, the series links, and a link to an existing series page. A post that is not in such a series has no box. |
+| 12 | Post features | The home page lists the newest blog posts in "Recent Posts". The number is `params.homeRecentPosts`. Each blog post loads the post script file. A post with a `mermaid` code block has the diagram block and loads the Mermaid library. No other page loads the library. In a series of 2 or more parts, each part has the series box with the correct numbers, the series links, and a link to an existing series page. A post that is not in such a series has no box. A post shows the "updated" text if the day of `lastmod` is after the day of `date`, and not in other cases. Each link in "Related posts" is a different blog post in the build. |
 
 `scripts/check_links.py` does not check external links.
 Check 4 and check 6 fail if you turn giscus or Umami off in `config.yml`. Update the check in the same change.
@@ -412,6 +414,7 @@ To add a check:
   `.publication-item`, `.publication-title`, and `.publication-links`. After an update of the patch, test the button.
 - `layouts/baseof.html`, `layouts/blog/single.html`, `layouts/_partials/post_meta.html`, and `layouts/_partials/breadcrumbs.html` are also copies of PaperMod files with small changes.
   After an update of the PaperMod submodule, compare them with the new PaperMod files.
+- The tag `中文` is a tag as the others. Thus "Related posts" of a Chinese post can show a different Chinese post that has no other tag in common.
 - Only blog posts can be in Chinese. The menu, the dates, and labels such as "Table of Contents" stay in English.
   On a page that is not Chinese, Chinese text uses the Chinese fonts at the end of the font list of the site.
 - If no published Chinese post remains (deleted, draft, or future date), `/tags/中文/` no longer exists. Then also delete the link to it in `content/blog/_index.md`.
@@ -441,6 +444,7 @@ The decisions of the initial build are in `docs/PLAN.md`.
 
 | Date | Decision | Reason |
 |---|---|---|
+| 2026-12-03 | Take the "updated" date of a post from `lastmod` in the front matter, not from git (`enableGitInfo`). | With git dates, each small correction and each change of front matter by a tool shows the post as updated. The owner decides when a change is an update. |
 | 2026-12-03 | Make `series` a Hugo taxonomy. Show the series box before the text with a site copy of PaperMod `single.html` for the blog section. | A taxonomy gives each series a list page with no more code. A reader who opens part 2 from a search engine must see at the start that there is a part 1. PaperMod has no hook before the text. |
 | 2026-12-03 | Keep the PaperMod links to the previous post and the next post on a post that is a part of a series. | The series links go only through the parts of the series. The PaperMod links go through all posts by date. Without the PaperMod links, a reader cannot go from a part to the adjacent post that is not in the series. The owner selected this. |
 | 2026-12-03 | Draw Mermaid diagrams in the browser with the ES module from jsDelivr, with an exact version and no integrity hash. | Hugo cannot draw Mermaid diagrams at build time, and the repository has no Node build chain. The one-file build of Mermaid is 5.7 MB. The ES module loads only the code of the diagram types on the page. |

@@ -20,6 +20,15 @@ taxonomies:
   tag: tags
   series: series
 
+# "Related posts" at the end of a blog post: the posts with the most tags in common.
+related:
+  threshold: 80
+  includeNewer: true
+  toLower: true
+  indices:
+    - name: tags
+      weight: 100
+
 # The home page needs JSON output for the search index.
 outputs:
   home: [HTML, RSS, JSON]

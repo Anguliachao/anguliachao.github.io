@@ -1,6 +1,8 @@
 {{- /*
     Site override of the PaperMod post meta line (date, reading time, author).
-    Addition: a post with `lang: zh` gets a "中文" mark at the start. The mark is a link to the tag page of Chinese posts.
+    Addition 1: a post with `lang: zh` gets a "中文" mark at the start. The mark is a link to the tag page of Chinese posts.
+    Addition 2: if the day of `lastmod` in the front matter is after the day of `date`, the date gets the text "(updated <date>)".
+    post.css shows this text only below the title of a post, not in a list.
     After an update of the PaperMod submodule, compare this file with the PaperMod file.
 */ -}}
 {{- $meta := slice }}
@@ -12,7 +14,11 @@
 {{- end }}
 
 {{- if not .Date.IsZero -}}
-    {{- $meta = $meta | append (printf "<span title='%s'>%s</span>" (.Date | time.Format "2006-01-02T15:04:05-07:00") (.Date | time.Format (default ":date_long" site.Params.DateFormat))) }}
+    {{- $updated := "" -}}
+    {{- if and (not .Lastmod.IsZero) (gt (.Lastmod.Format "2006-01-02") (.Date.Format "2006-01-02")) -}}
+        {{- $updated = printf "<span class='post-updated' title='%s'> (updated %s)</span>" (.Lastmod | time.Format "2006-01-02T15:04:05-07:00") (.Lastmod | time.Format (default ":date_long" site.Params.DateFormat)) -}}
+    {{- end -}}
+    {{- $meta = $meta | append (printf "<span title='%s'>%s</span>%s" (.Date | time.Format "2006-01-02T15:04:05-07:00") (.Date | time.Format (default ":date_long" site.Params.DateFormat)) $updated) }}
 {{- end }}
 
 {{- if (.Param "ShowReadingTime") -}}

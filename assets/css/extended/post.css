@@ -328,3 +328,30 @@ details.post-series a:focus-visible,
         margin-left: 0;
     }
 }
+
+/* ---------- "Updated" date in the meta line (layouts/_partials/post_meta.html) ---------- */
+/* Only below the title of a post. A list entry shows the date only. */
+.post-updated {
+    display: none;
+}
+
+.post-header .post-meta .post-updated {
+    display: inline;
+}
+
+/* ---------- "Related posts" at the end of a post (extend_post_content.html) ---------- */
+.post-related {
+    margin-top: var(--content-gap);
+}
+
+/* The same size as the heading of the citation section (cite.css). */
+.post-related h2 {
+    margin-top: 16px;
+    font-size: 1.4rem;
+}
+
+.post-related-date {
+    font-size: 14px;
+    color: var(--secondary);
+    white-space: nowrap;
+}

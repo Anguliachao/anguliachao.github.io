@@ -1,6 +1,8 @@
 ---
 title: "{{ replace .File.ContentBaseName "-" " " | title }}"
 date: {{ .Date }}
+# After a later change of the post, set lastmod to the date of the change (YYYY-MM-DD). The post then shows "updated <date>".
+lastmod: ""
 draft: true
 author: "{{ site.Params.author }}"
 tags: []

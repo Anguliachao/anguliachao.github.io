@@ -29,6 +29,10 @@ content:
     fields:
       - { name: title, label: Title, type: string, required: true }
       - { name: date, label: Date, type: date, required: true }
+      - name: lastmod
+        label: Last update
+        type: date
+        description: Date of a later change of the post. The post then shows "updated <date>" after its date. Leave it empty for a new post.
       - { name: draft, label: Draft (not published), type: boolean, default: true }
       - { name: author, label: Author, type: string, default: Angulia Yang }
       - { name: tags, label: Tags, type: string, list: true }

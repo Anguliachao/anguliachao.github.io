@@ -70,6 +70,7 @@ You can add, edit, or delete a blog post in three ways.
 |---|---|
 | `title` | Title of the post. |
 | `date` | Publication date. The site does not show a post with a future date. |
+| `lastmod` | Date of a later change, as `YYYY-MM-DD`. The post then shows "(updated <date>)" after its date. Leave it empty for a new post. |
 | `draft` | `true` keeps the post unpublished. Set `false` to publish it. |
 | `author` | Author name below the title. |
 | `tags` | List of tags, for example `["math", "tools"]`. |
@@ -129,6 +130,12 @@ After a change in the GitHub web editor or in Pages CMS, run `git pull` in the l
 - A series with 2 or more published posts shows a box at the start of each post, and links to the previous part and the next part at the end.
 - Each series has a page at `/series/<name>/`. The box has a link to it.
 - The two English placeholder posts are the series "Writing on this site".
+
+### Related posts and the updated date
+
+- The end of a post shows up to 3 "Related posts". These are the posts with the most tags in common. Use the same tags for posts on the same subject.
+- After an important change of a published post, set `lastmod` in its front matter to the date of the change.
+  The post then shows "(updated <date>)" below its title. The date must be a later day than `date`.
 
 ### Table of contents
 

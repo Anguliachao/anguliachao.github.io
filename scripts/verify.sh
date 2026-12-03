@@ -444,6 +444,26 @@ for post in posts if complete else []:
     if "post-series-nav" not in post["html"]:
         faults.append("no series links at the end of " + post["url"])
 
+# "Updated" date: a post shows it if the day of "lastmod" is after the day of "date", and not in other cases.
+for post in posts:
+    if not post["date"] or value(post["matter"], "modified"):
+        continue
+    changed = value(post["matter"], "lastmod") or ""
+    day = re.match(r"\d{4}-\d{2}-\d{2}", changed)
+    if changed and not day:
+        continue   # a date form that this test does not read
+    want = bool(day and day.group(0) > post["date"])
+    if want != ("post-updated" in post["html"]):
+        faults.append("wrong updated date in " + post["url"])
+
+# "Related posts": each link is a blog post in the build, and not the post itself.
+urls = set(os.path.dirname(p)[len("public"):].replace(os.sep, "/") + "/" for p in built)
+for post in posts:
+    section = re.search(r'<section class="?post-related.*?</section>', post["html"], re.S)
+    for link in re.findall(r'href="?([^" >]+)', section.group(0)) if section else []:
+        if unquote(link) == post["url"] or unquote(link) not in urls:
+            faults.append("wrong related post %s in %s" % (link, post["url"]))
+
 print("%d|%s" % (len(posts), "; ".join(faults)))
 PY
 )" || problems="the Python part of this check failed"

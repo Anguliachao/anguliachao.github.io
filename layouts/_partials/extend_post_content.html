@@ -4,6 +4,7 @@
     2. Citation section. A post can set `cite: false` in its front matter.
        The author name is params.citation.author. If that is empty, the partial makes "Last, First"
        from params.profileMode.title (the last word is the family name).
+    3. "Related posts": up to 3 blog posts with tags in common (`related` in config.yml). No section if there is none.
 */ -}}
 {{- if and (eq .Section "blog") (eq .Kind "page") -}}
 {{- $page := . -}}
@@ -62,4 +63,17 @@
   <p>Or</p>
   {{ transform.Highlight $bib "bibtex" }}
 </section>
+{{- end -}}
+{{- if and (eq .Section "blog") (eq .Kind "page") -}}
+{{- $related := first 3 (where (site.RegularPages.Related .) "Section" "blog") -}}
+{{- with $related }}
+<section class="post-related post-content md-content" aria-labelledby="post-related-title">
+  <h2 id="post-related-title">Related posts</h2>
+  <ul>
+    {{- range . }}
+    <li><a href="{{ .RelPermalink }}"{{ if eq .Params.lang "zh" }} lang="zh-CN"{{ end }}>{{ .Title }}</a> <span class="post-related-date">{{ .Date | time.Format (default ":date_long" site.Params.DateFormat) }}</span></li>
+    {{- end }}
+  </ul>
+</section>
+{{- end }}
 {{- end -}}

@@ -1,6 +1,7 @@
 ---
 title: "Markdown and Math Showcase"
 date: 2026-11-12
+lastmod: 2026-12-03
 draft: false
 author: "Your Name"
 tags: ["markdown", "math", "code"]
