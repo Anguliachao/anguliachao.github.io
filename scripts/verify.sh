@@ -303,6 +303,96 @@ PY
   fi
 }
 
+check_posts() {
+  # Features of blog posts and the "Recent Posts" section. One line of output for each fault.
+  # The tests read the front matter of the posts, thus they do not depend on the names of the posts.
+  # A test runs only on the posts that use its feature. With no such post, that test finds no fault.
+  local problems
+  problems="$(EMPTY_BUILD="$TMP/no-giscus" python3 - <<'PY'
+import glob, os, re
+from urllib.parse import unquote
+
+def read(path):
+    try:
+        return open(path, encoding="utf-8").read()
+    except OSError:
+        return ""
+
+def split_post(text):
+    """Return the front matter and the body of a post."""
+    found = re.match(r"\A---[ \t]*\n(.*?\n)---[ \t]*(?:\n|\Z)", text, re.S)
+    return (found.group(1), text[found.end():]) if found else ("", text)
+
+def value(matter, name):
+    """Return the value of a front matter field as text. A list gives its first item. No field gives None."""
+    found = re.search(r"^%s:[ \t]*(.*)$" % re.escape(name), matter, re.M)
+    if not found:
+        return None
+    text = found.group(1).strip()
+    if not text or text.startswith("#"):
+        # A list with one item on each line.
+        item = re.search(r"^%s:[ \t]*(?:#.*)?\n[ \t]*-[ \t]+(.*)$" % re.escape(name), matter, re.M)
+        text = item.group(1).strip() if item else ""
+    if text.startswith("["):
+        text = text.strip("[]").split(",")[0].strip()
+    if text and text[0] in "\"'":
+        end = text.find(text[0], 1)
+        text = text[1:end] if end > 0 else text[1:]
+    else:
+        text = re.sub(r"\s+#.*$", "", text)
+    return text.strip()
+
+faults = []
+
+# The blog posts that Hugo built. A post is a file <name>.md or a directory <name>/index.md.
+# A post with "slug" or "url" has a URL that does not come from its name. The tests do not include such a post.
+posts = []
+sources = [p for p in glob.glob("content/blog/posts/*.md") if os.path.basename(p) != "_index.md"]
+sources += glob.glob("content/blog/posts/*/index.md")
+for source in sorted(sources):
+    name = os.path.basename(os.path.dirname(source)) if source.endswith("/index.md") else os.path.basename(source)[:-3]
+    matter, body = split_post(read(source))
+    if value(matter, "slug") or value(matter, "url"):
+        continue
+    page = "public/blog/posts/%s/index.html" % name.lower()
+    if not os.path.isfile(page):
+        continue   # Hugo did not build this post (draft, future date, or expired), or the URL has a different form
+    date = re.match(r"\d{4}-\d{2}-\d{2}", value(matter, "date") or "")
+    posts.append({"source": source, "matter": matter, "body": body, "html": read(page),
+                  "url": "/blog/posts/%s/" % name.lower(), "date": date.group(0) if date else ""})
+built = [p for p in glob.glob("public/blog/posts/*/index.html") if os.path.basename(os.path.dirname(p)) != "page"]
+# Some tests are correct only if the list has all posts of the build.
+complete = len(posts) == len(built)
+config = read("config.yml")
+
+# "Recent Posts": the home page lists the newest posts. params.homeRecentPosts is the number; 0 removes the section.
+count = re.search(r"^[ \t]+homeRecentPosts:[ \t]*[\"']?(-?\d+)", config, re.M)
+count = int(count.group(1)) if count else 5
+home = read("public/index.html")
+section = re.search(r'<section id="?recent-posts.*?</section>', home, re.S)
+links = [unquote(link) for link in re.findall(r'home-recent-link"? href="?([^" >]+)', section.group(0))] if section else []
+want = max(0, min(count, len(built)))
+if len(links) != want:
+    faults.append("the home page lists %d recent post(s), want %d" % (len(links), want))
+elif want and complete and all(p["date"] for p in posts):
+    newest = max(p["date"] for p in posts)
+    first = [p for p in posts if p["url"] == links[0]]
+    if not first or first[0]["date"] != newest:
+        faults.append("the first recent post on the home page is not the newest post")
+
+print("%d|%s" % (len(posts), "; ".join(faults)))
+PY
+)" || problems="the Python part of this check failed"
+  # The output is "<number of posts>|<faults>".
+  local count="${problems%%|*}"
+  problems="${problems#*|}"
+  if [ -z "$problems" ]; then
+    pass "12 post features: no fault in $count blog post(s) and the home page"
+  else
+    fail "12 post features: $problems"
+  fi
+}
+
 check_build
 check_pages
 check_links
@@ -314,6 +404,7 @@ check_math
 check_stats_board
 check_extras
 check_chinese
+check_posts
 
 echo "----"
 echo "SUMMARY  $PASSED passed, $FAILED failed"

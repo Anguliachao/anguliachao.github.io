@@ -1,6 +1,8 @@
 {{- /*
     Site override of the PaperMod base template.
-    Change: a page with `lang: zh` in its front matter gets <html lang="zh-CN">. All other lines are the PaperMod file.
+    Change 1: a page with `lang: zh` in its front matter gets <html lang="zh-CN">.
+    Change 2: the home page gets the "Recent Posts" section after the main block (home_recent_posts.html).
+    All other lines are the PaperMod file.
     After an update of the PaperMod submodule, compare this file with themes/hugo-PaperMod/layouts/baseof.html.
 */ -}}
 {{- if lt hugo.Version "0.158.0" }}
@@ -31,6 +33,7 @@
     {{ partialCached "header.html" . .Page -}}
     <main class="main">
         {{- block "main" . }}{{ end }}
+        {{- if .IsHome }}{{ partial "home_recent_posts.html" . }}{{ end }}
     </main>
     {{ partialCached "footer.html" . .Layout .Kind (.Param "hideFooter") (.Param "ShowCodeCopyButtons") -}}
 </body>

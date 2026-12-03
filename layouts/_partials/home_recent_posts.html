@@ -1,0 +1,32 @@
+{{- /*
+    "Recent Posts" section of the home page. layouts/baseof.html calls this partial on the home page, after the main block.
+    The home page template is in PaperMod-academic-patch, thus this section comes after the sections of the patch.
+    It uses the class names of the patch (home-section, home-list, home-item, news-date, news-content),
+    thus it looks the same as "Latest News".
+    params.homeRecentPosts is the number of posts. 0 removes the section. The default is 5.
+*/ -}}
+{{- $count := 5 -}}
+{{- if isset site.Params "homerecentposts" }}{{ $count = int site.Params.homeRecentPosts }}{{ end -}}
+{{- $posts := where site.RegularPages "Section" "blog" -}}
+{{- if and (gt $count 0) $posts }}
+<section id="recent-posts" class="home-section home-recent" aria-labelledby="recent-posts-title">
+    <h2><span id="recent-posts-title">Recent Posts</span>
+        {{- with site.GetPage "/blog" }}<a href="{{ .RelPermalink }}" class="full-list-link">[All Posts]</a>{{ end -}}
+    </h2>
+    <div class="home-list">
+        {{- range first $count $posts.ByDate.Reverse }}
+        <div class="home-item">
+            <span class="news-date"><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006-01-02" }}</time></span>
+            <span class="news-content">
+                <a class="home-recent-link" href="{{ .RelPermalink }}"{{ if eq .Params.lang "zh" }} lang="zh-CN"{{ end }}>{{ .Title }}</a>
+                {{- if eq .Params.lang "zh" }}
+                {{- $zh := "tags/中文/" | relURL -}}
+                {{- with site.GetPage "/tags/中文" }}{{ $zh = .RelPermalink }}{{ end }}
+                <a class="lang-badge" lang="zh-CN" href="{{ $zh }}" title="Posts in Chinese">中文</a>
+                {{- end }}
+            </span>
+        </div>
+        {{- end }}
+    </div>
+</section>
+{{- end -}}

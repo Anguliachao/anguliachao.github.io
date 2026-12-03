@@ -53,7 +53,7 @@ Do these steps one time on each computer.
    `git config user.name "Anguliachao"`
    `git config user.email "Anguliachao@users.noreply.github.com"`
 10. Run `git config user.email` and `git remote -v`. Make sure that both show the account Anguliachao.
-11. Run `scripts/verify.sh`. Make sure that the last line is `SUMMARY  11 passed, 0 failed`.
+11. Run `scripts/verify.sh`. Make sure that the last line of the output says `0 failed`.
 
 `scripts/verify.sh` needs `hugo`, `bash`, and `python3`. It does not need a network connection.
 If a check fails on a new clone, first compare the Hugo version with step 2.
@@ -218,6 +218,7 @@ To embed a demo that a different server hosts:
 | Awards | `config.yml` | `params.profileMode.awards`: a list of `year`, `name`, and `organization` |
 | Social links | `config.yml` | `params.socialIcons`: a list of `name` (icon), `title`, and `url` |
 | Menu | `config.yml` | `menu.main` |
+| Number of posts in "Recent Posts" on the home page | `config.yml` | `params.homeRecentPosts`. `0` removes the section. |
 | Default author in Pages CMS | `.pages.yml` | `default` of the `author` field in the `blog` collection |
 | Author of existing posts | `content/blog/posts/*.md` | `author` |
 
@@ -344,7 +345,7 @@ To verify the site in Google Search Console:
 
 1. Run `scripts/verify.sh`.
 2. Make sure that each line starts with `PASS`.
-3. Make sure that the last line is `SUMMARY  11 passed, 0 failed`.
+3. Make sure that the last line of the output says `0 failed`.
 
 The script builds the site into `public/` and checks the result. It does not use the network.
 If a line starts with `FAIL`, correct the problem before you publish.

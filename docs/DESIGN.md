@@ -24,7 +24,7 @@ If you change the architecture, a theme override, a custom parameter, or the con
 
 | Menu item | URL | Source | Template |
 |---|---|---|---|
-| Home | `/` | `params.profileMode`, `content/about.md`, publications, news | patch `home.html` |
+| Home | `/` | `params.profileMode`, `content/about.md`, publications, news, newest blog posts | patch `home.html`, `home_recent_posts.html` |
 | Publications | `/pubs/` | `content/pubs/*.md` | patch `publications.html` |
 | Projects | `/projects/` | `content/projects/*.md` | `layouts/projects/list.html` |
 | Blog | `/blog/` | `content/blog/posts/*.md` | PaperMod `list.html` |
@@ -61,7 +61,8 @@ The patch uses the old name `layouts/partials`. Hugo treats the two names as the
 | `layouts/projects/list.html` | New. Hugo uses it for the `projects` section and not PaperMod `list.html`. | Card grid, sorted by `weight`, then by `date` (newest first). |
 | `layouts/projects/single.html` | New. Hugo uses it for the `projects` section and not PaperMod `single.html`. | Back link, title, summary, link buttons, optional iframe, body. It has no comment area. |
 | `layouts/404.html` | Overrides `404.html` of PaperMod. | The PaperMod page shows only "404". The site page has a message and links to the home page, the blog, and the search page. |
-| `layouts/baseof.html` | Overrides `baseof.html` of PaperMod. Copy of the PaperMod file with one change. | A page with `lang: zh` gets `<html lang="zh-CN">`. |
+| `layouts/baseof.html` | Overrides `baseof.html` of PaperMod. Copy of the PaperMod file with two changes. | A page with `lang: zh` gets `<html lang="zh-CN">`. The home page gets the "Recent Posts" section after the main block. |
+| `layouts/_partials/home_recent_posts.html` | New. `baseof.html` calls it on the home page only. | "Recent Posts" section: date and title of the newest blog posts, and a link to the blog list. It uses the class names of the patch, thus it looks the same as "Latest News". |
 | `layouts/_partials/post_meta.html` | Overrides `post_meta.html` of PaperMod. Copy of the PaperMod file with one addition. | A post with `lang: zh` gets the mark "中文" before the date. The mark links to `/tags/中文/`. |
 | `layouts/_partials/breadcrumbs.html` | Overrides `breadcrumbs.html` of PaperMod. Copy of the PaperMod file with one addition. | A blog post gets the link "All posts" above its title. A project page has the same type of link in `layouts/projects/single.html`. |
 | `assets/css/extended/custom.css` | Replaces `custom.css` of the patch (same file name). | The patch file styles the old header and makes blog pages 1072 px wide. The site file sets page widths and the menu for narrow screens. |
@@ -159,6 +160,7 @@ All custom parameters are in `config.yml`.
 | `params.profileMode.awards` | List of `year`, `name`, and `organization`. |
 | `params.profileMode.sideBySideAbout`, `showToc` | Layout options of the patch. The two values are `false`. |
 | `params.socialIcons` | List of `name`, `title`, and `url`. The home page shows the icons. |
+| `params.homeRecentPosts` | Number of posts in the "Recent Posts" section of the home page. `0` removes the section. The default is `5`. |
 | `params.mainSections` | `[blog]`. The archive and the post navigation use only this section. |
 | `params.footer.text` | Markdown text in the footer. It contains the "Site stats" link to the public Umami share page. To remove the link, delete the value. |
 | `params.statsBoard.shareId` | The last part of the Umami share URL. If it is empty, the board is not rendered. |
@@ -344,6 +346,7 @@ The script deletes only the two literal paths `public` and `.verify-tmp`. It doe
 | 9 | Stats board | The board markup is on the home page only. The home page loads the board script. A build with an empty `shareId` has no board. `static/data/world-map.json` has a correct structure. |
 | 10 | Extras | If a publication has `bibtex`, the home page and the publication list have the BibTeX data and the cite script. No two publications have the same title. Each blog post in the build has the citation section, unless it sets `cite: false`. The share card image is in the build, and the home page and the blog posts have `og:image`. `404.html` is the site page. |
 | 11 | Chinese posts | A post with `lang: zh` has `<html lang="zh-CN">`, the mark, and the tag `中文`. Other posts have no mark. If the build has a Chinese post, the blog list has the mark and `/tags/中文/` exists. |
+| 12 | Post features | The home page lists the newest blog posts in "Recent Posts". The number is `params.homeRecentPosts`. |
 
 `scripts/check_links.py` does not check external links.
 Check 4 and check 6 fail if you turn giscus or Umami off in `config.yml`. Update the check in the same change.
@@ -375,7 +378,10 @@ To add a check:
 - Only blog posts can be in Chinese. The menu, the dates, and labels such as "Table of Contents" stay in English.
   On a page that is not Chinese, Chinese text uses the Chinese fonts at the end of the font list of the site.
 - If no published Chinese post remains (deleted, draft, or future date), `/tags/中文/` no longer exists. Then also delete the link to it in `content/blog/_index.md`.
+- The "Recent Posts" section is at the end of the home page. The site cannot put it between two sections of the patch.
 - Check 10 and check 11 find a post by its file name in `content/blog/posts/`. They do not test a post with `slug` or `url`, or a post that is a directory.
+- Check 12 finds a post by its file name or by its directory name (`<name>/index.md`). It does not test a post with `slug` or `url`.
+  Each test of check 12 uses the posts that have its feature. If no post has the feature, the test finds no fault.
 - `layouts/_partials/header.html` and `footer.html` are copies of PaperMod files with small additions.
   After an update of the PaperMod submodule, compare them with the new PaperMod files.
 - The blog list shows pagination links only if there are more posts than `pagination.pagerSize` (10).
@@ -394,11 +400,11 @@ Record each important decision after the initial build as a new row in this tabl
 The decisions of the initial build are in `docs/PLAN.md`.
 
 | Date | Decision | Reason |
-
+|---|---|---|
+| 2026-12-03 | Put the "Recent Posts" section at the end of the home page, after the sections of the patch. | The home page template is in the patch, thus the site cannot put a section between two patch sections. The owner accepted this position. A script that moves the section makes the page jump. |
 | 2026-12-03 | Run `scripts/verify.sh` in the deployment workflow before the build. | A push with a fault must not replace the published site. |
 | 2026-12-03 | Support Chinese blog posts in the one-language site with `lang: zh` and the tag `中文`. Do not use the multilingual mode of Hugo. | The owner selected this. The multilingual mode needs two copies of the profile and the menu, and the patch has English headings in its templates. |
 | 2026-12-03 | Add the "Cite" button of a publication with a script, not with a template override. | The card template is in the patch. The patch has no license file. |
-|---|---|---|
 | 2026-12-03 | Draw the trend line only if 3 or more days of the selected period have page views. | With 1 or 2 days of data, the line lies on the baseline and looks like an error. The owner confirmed this rule. |
 | 2026-12-02 | Read the statistics in the browser from the Umami share API. | The free Umami plan has no API key. The share page cannot go into an iframe (`X-Frame-Options: SAMEORIGIN`). The share API permits cross-origin requests. Risk: the API is not documented. |
 | 2026-12-02 | Call the statistics board from `footer.html`, on the home page only. | The home page template is in the patch. The patch has no license file, thus a copy in this repository is not safe. |

@@ -93,6 +93,9 @@ params:
   # The archive and the post navigation use only this section.
   mainSections: [blog]
 
+  # Number of posts in the "Recent Posts" section of the home page. 0 removes the section.
+  homeRecentPosts: 5
+
   # Blog post display.
   ShowReadingTime: true
   ShowPostNavLinks: true

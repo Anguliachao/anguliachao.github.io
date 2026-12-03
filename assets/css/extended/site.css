@@ -126,3 +126,42 @@
     outline-offset: 2px;
     border-radius: 4px;
 }
+
+/* ---------- "Recent Posts" section of the home page (layouts/_partials/home_recent_posts.html) ---------- */
+/* The section is after the .academic-home block of the patch, thus it sets its own width and margins. */
+.home-recent {
+    max-width: 900px;
+    margin: 0 auto 1.2rem;
+}
+
+.home-recent .home-item {
+    padding: 0.35rem 0;
+}
+
+.home-recent-link {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.home-recent-link:hover {
+    opacity: 0.8;
+}
+
+.home-recent-link:focus-visible,
+.home-recent .full-list-link:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+    border-radius: 4px;
+}
+
+.home-recent .news-content a.lang-badge {
+    margin-left: 6px;
+    text-decoration: none;           /* the patch underlines each link in a news row */
+}
+
+/* The patch gives .academic-home this padding on a narrow screen. */
+@media screen and (max-width: 768px) {
+    .home-recent {
+        padding: 0 1rem;
+    }
+}
