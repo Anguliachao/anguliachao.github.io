@@ -234,13 +234,15 @@ params:
     discussionsUrl: https://github.com/Anguliachao/anguliachao.github.io/discussions
     contactEmail: anguliachao@gmail.com
 
-  # Statistics board at the end of the home page. The browser reads live data from the Umami share API.
-  # If shareId is empty, the board is not rendered. If a request fails, the board stays hidden.
+  # Statistics board at the end of the home page, and the view count of a blog post.
+  # The browser reads live data from the Umami share API.
+  # If shareId is empty, the board and the view count are not rendered. If a request fails, they stay hidden.
   statsBoard:
     shareId: Aho4u69MzLuQ9PwJ                           # the last part of the Umami share URL
     apiBase: https://cloud.umami.is/analytics/us/api    # the share URL redirects to this region path
     shareUrl: https://cloud.umami.is/share/Aho4u69MzLuQ9PwJ
     timezone: Asia/Singapore                            # a day in the charts starts at 00:00 in this time zone
+    postViews: true                                     # show the view count of the last 180 days below the title of a blog post
 
   # Analytics. Scripts load only in a production build. An empty ID disables a provider.
   analytics:

@@ -360,6 +360,13 @@ To change the share URL:
 To turn the board off, set `params.statsBoard.shareId` to `""`.
 Check 9 of `scripts/verify.sh` then fails, because it looks for the board. Change that check in the same change.
 
+### View count of a blog post
+
+- A blog post shows its page views below the title, for example "16 views". The number is for the last 6 months.
+- To see a note about the 6 months, put the pointer on the number or tap the number.
+- The number comes from Umami. A new post shows no number before its first visit.
+- To turn it off, set `params.statsBoard.postViews` to `false` in `config.yml`.
+
 ## Share card and search engines
 
 A link to the site shows a card with an image on social platforms. The default image is `static/images/og-card.png`.

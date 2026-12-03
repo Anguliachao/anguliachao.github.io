@@ -3,6 +3,8 @@
     Addition 1: a post with `lang: zh` gets a "中文" mark at the start. The mark is a link to the tag page of Chinese posts.
     Addition 2: if the day of `lastmod` in the front matter is after the day of `date`, the date gets the text "(updated <date>)".
     post.css shows this text only below the title of a post, not in a list.
+    Change: the mark between two items is a no-break space, a middle dot, and a normal space (PaperMod: two no-break spaces).
+    Thus a line break comes after a mark, and post.css keeps each item below the title on one line.
     After an update of the PaperMod submodule, compare this file with the PaperMod file.
 */ -}}
 {{- $meta := slice }}
@@ -38,5 +40,5 @@
 {{/* Combine all meta information into a single string with separators and render it as HTML.*/}}
 
 {{- with $meta }}
-    {{- delimit . "&nbsp;·&nbsp;" | safeHTML -}}
+    {{- delimit . "&nbsp;· " | safeHTML -}}
 {{- end -}}

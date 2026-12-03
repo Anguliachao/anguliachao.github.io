@@ -464,6 +464,30 @@ for post in posts:
         if unquote(link) == post["url"] or unquote(link) not in urls:
             faults.append("wrong related post %s in %s" % (link, post["url"]))
 
+# View count: with params.statsBoard.postViews and a shareId, each blog post has the settings of the view count.
+# No other page has them. The build with an empty shareId (check 5) has none.
+board = re.search(r"^  statsBoard:\n((?:    .*\n|\s*\n)+)", config, re.M)
+board = board.group(1) if board else ""
+views_on = bool(re.search(r"^\s+postViews:\s*(true|yes|on)\b", board, re.M | re.I)) and bool(re.search(r"^\s+shareId:\s*[\"']?[A-Za-z0-9]", board, re.M))
+mark = "post-views-config"
+for path in built:
+    if (mark in read(path)) != views_on:
+        faults.append("view count settings in %s: %s, want %s" % (path, mark in read(path), views_on))
+for root, wanted in (("public", None), (os.environ.get("EMPTY_BUILD", ""), False)):
+    if not root:
+        continue
+    if not os.path.isdir(root):
+        faults.append("the build with an empty shareId is missing")
+        continue
+    for folder, _, files in os.walk(root):
+        for name in files:
+            if not name.endswith(".html"):
+                continue
+            path = os.path.join(folder, name)
+            is_post = bool(re.match(r"^public/blog/posts/[^/]+/index\.html$", path.replace(os.sep, "/")))
+            if mark in read(path) and (wanted is False or not is_post or "/page/" in path.replace(os.sep, "/")):
+                faults.append("view count settings in " + path)
+
 print("%d|%s" % (len(posts), "; ".join(faults)))
 PY
 )" || problems="the Python part of this check failed"

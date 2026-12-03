@@ -355,3 +355,57 @@ details.post-series a:focus-visible,
     color: var(--secondary);
     white-space: nowrap;
 }
+
+/* ---------- Meta line below the title (post_meta.html), with the view count (assets/js/post-views.js) ---------- */
+/* An item stays on one line. The line can break after a "·" mark, and before the "updated" text. */
+.post-header .post-meta > span {
+    white-space: nowrap;
+}
+
+.post-header .post-meta > .post-updated {
+    white-space: normal;
+}
+
+/* ---------- Note of the view count (assets/js/post-views.js) ---------- */
+/* The script adds the class post-views-open while the note shows. The look is the same as the tooltip of the statistics board. */
+.post-views {
+    position: relative;
+    cursor: help;
+}
+
+.post-views-count:focus-visible {
+    border-radius: 2px;
+    outline-offset: 2px;
+}
+
+.post-views-tip {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    z-index: 5;
+    display: none;
+    margin-top: 6px;
+    padding: 6px 10px;
+    font-size: 0.75rem;
+    line-height: 1.5;
+    color: var(--theme);
+    white-space: nowrap;
+    cursor: default;
+    background: var(--primary);
+    border-radius: 6px;
+    transform: translateX(calc(-50% + var(--shift, 0px)));
+}
+
+.post-views-open .post-views-tip {
+    display: block;
+}
+
+/* The pointer can move from the number to the note. */
+.post-views-tip::before {
+    position: absolute;
+    top: -6px;
+    right: 0;
+    left: 0;
+    height: 6px;
+    content: "";
+}
