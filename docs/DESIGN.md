@@ -73,7 +73,8 @@ The patch uses the old name `layouts/partials`. Hugo treats the two names as the
 | `assets/css/extended/cite.css` | New. | Style of the "Cite" button, the BibTeX dialog, and the citation section of a blog post. |
 | `assets/css/extended/cjk.css` | New. | Fonts, line height, and justification for a page with `lang="zh-CN"`. Style of the mark "中文". |
 | `assets/css/extended/stats-board.css` | New. | Style of the statistics board. |
-| `assets/css/extended/post.css` | New. | Reading aids of a post page. On a screen of 1340 px or more, the table of contents is beside the text. |
+| `assets/js/post-zoom.js` | New. Part of the post script file. | A click on an image in the text of a post or a project page opens the image in a dialog. |
+| `assets/css/extended/post.css` | New. | Reading aids of a post page. On a screen of 1340 px or more, the table of contents is beside the text. Style of the image zoom dialog. |
 | `assets/css/extended/projects.css` | New. | Card grid, link buttons, and the iframe box. |
 
 The site does not override `index_profile_academic.html` of the patch (see section 9).
@@ -327,6 +328,8 @@ Version pins:
 - Dark mode uses the attribute `data-theme="dark"` on the `<html>` element. `params.defaultTheme` is `auto`.
 - On a screen of 1340 px or more, the table of contents of a post is at the right of the text. It stays in view during scrolling.
   On a narrower screen it is above the text, as in PaperMod.
+- A click on an image in a post opens the image in a dialog that fills the window. A second click shows the image at full size, if that is larger.
+  An image in a link and an image in an element with the class `no-zoom` do not open the dialog.
 - After a style change, check screenshots at 1280 px and 390 px, in light mode and dark mode.
   For the table of contents beside the text, also use 1440 px.
 

@@ -39,7 +39,7 @@
 {{- end }}
 {{- /* Scripts of a post page. Hugo joins the files to one file. Each file does nothing if its target is not on the page. */ -}}
 {{- if and (eq .Kind "page") (in (slice "blog" "projects") .Section) }}
-  {{- $parts := slice (resources.Get "js/post-toc.js") }}
+  {{- $parts := slice (resources.Get "js/post-toc.js") (resources.Get "js/post-zoom.js") }}
   {{- $post := $parts | resources.Concat "js/post.js" | minify | fingerprint }}
 <script defer src="{{ $post.RelPermalink }}" integrity="{{ $post.Data.Integrity }}"></script>
 {{- end }}

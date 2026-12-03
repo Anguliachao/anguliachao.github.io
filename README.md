@@ -253,6 +253,14 @@ Hugo renders math when it builds the site. The browser needs no math script.
 
 Example: `![Alternative text](/images/blog/figure.png "Caption text")`
 
+### Image zoom
+
+- A click on an image in a post opens the image in a large view. A second click shows it at full size, if that is larger.
+  If full size is not larger, the second click closes the large view.
+- To close the large view, click the background, press Escape, or click the "Close" button.
+- An image that is a link does not open the large view.
+- To exclude an image, put it in an HTML element with the class `no-zoom`: `<div class="no-zoom">` + image + `</div>`.
+
 ## Comments (giscus)
 
 giscus stores the comments in GitHub Discussions of this repository.
