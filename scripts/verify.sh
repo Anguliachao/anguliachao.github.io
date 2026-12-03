@@ -263,6 +263,7 @@ check_chinese() {
   local problems
   problems="$(python3 - <<'PY'
 import glob, os, re
+from urllib.parse import unquote
 
 def read(path):
     try:
@@ -286,7 +287,8 @@ for source in glob.glob("content/blog/posts/*.md"):
     if chinese != is_zh or chinese != mark:
         faults.append("wrong lang attribute or mark in " + source)
     # The tag page of Chinese posts must list the post. This works for each YAML form of `tags`.
-    if chinese and ("/blog/posts/%s/" % os.path.basename(source)[:-3].lower()) not in read("public/tags/中文/index.html"):
+    # A link to a post with a Chinese file name has percent codes. Decode the page before the comparison.
+    if chinese and ("/blog/posts/%s/" % os.path.basename(source)[:-3].lower()) not in unquote(read("public/tags/中文/index.html")):
         faults.append("no tag 中文 in " + source)
 # With no Chinese post in the build, there is nothing more to test.
 if count and "lang-badge" not in read("public/blog/index.html"):

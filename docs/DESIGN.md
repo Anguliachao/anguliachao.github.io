@@ -457,7 +457,7 @@ To add a check:
   On a page that is not Chinese, Chinese text uses the Chinese fonts at the end of the font list of the site.
 - If no published Chinese post remains (deleted, draft, or future date), `/tags/中文/` no longer exists. Then also delete the link to it in `content/blog/_index.md`.
 - The "Recent Posts" section is at the end of the home page. The site cannot put it between two sections of the patch.
-- Check 10 and check 11 find a post by its file name in `content/blog/posts/`. They do not test a post with `slug` or `url`, or a post that is a directory.
+- Check 10 and check 11 find a post by its file name in `content/blog/posts/`. They do not test a post with `slug` or `url`, or a post that is a directory. A file name can have Chinese characters.
 - Check 12 finds a post by its file name or by its directory name (`<name>/index.md`). It does not test a post with `slug` or `url`.
   Each test of check 12 uses the posts that have its feature. If no post has the feature, the test finds no fault.
 - `layouts/_partials/header.html` and `footer.html` are copies of PaperMod files with small additions.
